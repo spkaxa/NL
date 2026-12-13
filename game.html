@@ -5,329 +5,162 @@
     <title>BIRD GAME - SPiKes Software</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap');
-
-        body { margin: 0; overflow: hidden; background: #000; font-family: 'Rajdhani', sans-serif; user-select: none; }
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Rajdhani', sans-serif; user-select: none; color: white; }
         
-        /* --- 3D CANVAS --- */
-        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
-
-        /* --- UI LAYER --- */
-        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+        /* 3D Background */
+        #canvas-container { position: absolute; inset: 0; z-index: 1; }
+        
+        /* UI Layer */
+        #ui { position: absolute; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; }
         .interactive { pointer-events: auto; }
+        .hidden { display: none !important; }
 
-        /* --- ЗАСТАВКА ИГРЫ --- */
-        #game-splash {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, #1a2a6c, #b21f1f, #fdbb2d); /* Динамичный градиент */
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 100; transition: opacity 1s;
-        }
-        .game-logo { font-size: 6rem; font-weight: 700; color: white; text-shadow: 0 0 30px rgba(0,0,0,0.5); letter-spacing: 5px; }
-        .press-start { margin-top: 30px; font-size: 1.5rem; animation: blink 1.5s infinite; cursor: pointer; padding: 10px 30px; border: 2px solid white; }
+        /* Top Bar */
+        .top-bar { height: 60px; background: rgba(0,0,0,0.8); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; border-bottom: 1px solid #333; }
+        .currency { display: flex; gap: 20px; font-weight: bold; }
+        .curr-item { display: flex; align-items: center; gap: 5px; }
+        .icon-coin { color: gold; } .icon-crys { color: cyan; } .icon-feather { color: lime; }
+
+        /* Main Menu Layout (Grid like screenshot) */
+        #main-menu { flex: 1; display: grid; grid-template-columns: 250px 1fr 250px; padding: 40px; gap: 20px; }
         
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-        /* --- ГЛАВНОЕ МЕНЮ (HUD STYLE) --- */
-        #main-menu {
-            position: absolute; bottom: 50px; right: 50px; width: 400px;
-            display: none; flex-direction: column; gap: 15px;
+        .menu-col { display: flex; flex-direction: column; gap: 15px; }
+        .menu-btn { 
+            background: rgba(20,20,20,0.8); border: 1px solid #444; padding: 20px; 
+            text-align: center; font-size: 1.2rem; font-weight: 600; cursor: pointer; 
+            transition: 0.2s; backdrop-filter: blur(5px);
         }
-        .menu-btn {
-            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2); border-left: 5px solid #00f3ff;
-            padding: 20px; color: white; font-size: 1.5rem; font-weight: 600;
-            cursor: pointer; transition: 0.2s; text-align: right;
-        }
-        .menu-btn:hover { background: rgba(0, 243, 255, 0.2); border-left-width: 15px; padding-right: 10px; }
-
-        /* --- ЭКРАН ПЕРВОГО КЕЙСА (FULLSCREEN) --- */
-        #case-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); z-index: 200; display: none;
-            flex-direction: column; justify-content: center; align-items: center;
-        }
-        .case-box {
-            width: 300px; height: 300px; border: 2px solid #ffd700;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 8rem; box-shadow: 0 0 50px #ffd700; animation: shake 0.5s infinite;
-            background: #111;
-        }
-        .case-reveal { font-size: 10rem; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: none; }
-        .case-rarity { font-size: 2rem; margin-top: 20px; text-transform: uppercase; letter-spacing: 3px; }
+        .menu-btn:hover { background: rgba(0, 243, 255, 0.2); border-color: #00f3ff; transform: scale(1.02); }
         
-        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
-        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        /* Center Column Special */
+        .center-col { align-items: center; justify-content: center; position: relative; }
+        .bird-preview { 
+            width: 200px; height: 300px; border: 2px solid #444; background: rgba(0,0,0,0.5); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 20px;
+        }
+        .bird-emoji { font-size: 5rem; }
+        .play-btn { 
+            background: linear-gradient(45deg, #00f3ff, #0055ff); border: none; padding: 20px 60px; 
+            font-size: 2rem; font-weight: bold; color: white; cursor: pointer; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%, 0 20%);
+        }
+        .play-btn:hover { filter: brightness(1.2); }
 
-        /* --- HUD ИГРЫ --- */
-        #hud { position: absolute; top: 20px; left: 20px; display: none; }
-        .hud-panel { background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 0 20px 20px 0; border-left: 4px solid #00f3ff; margin-bottom: 10px; color: white; font-weight: bold; font-size: 1.2rem; }
-        .bar-container { width: 200px; height: 10px; background: #333; margin-top: 5px; border-radius: 5px; overflow: hidden; }
-        .bar-fill { height: 100%; background: #00f3ff; width: 100%; transition: width 0.2s; }
-        .hp-fill { background: #ff4444; }
+        /* Sub Menus (Shop, Hangar, etc) */
+        .sub-menu { position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 50; padding: 40px; display: flex; flex-direction: column; }
+        .sub-header { font-size: 2rem; border-bottom: 2px solid #00f3ff; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .close-btn { background: red; border: none; color: white; padding: 5px 15px; cursor: pointer; }
+        
+        .grid-content { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; overflow-y: auto; }
+        .item-card { background: #111; border: 1px solid #333; padding: 15px; text-align: center; }
+        .item-card:hover { border-color: #00f3ff; }
 
-        /* --- КОНСОЛЬ --- */
-        #console { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,10,0,0.9); color: #0f0; font-family: monospace; padding: 20px; display: none; z-index: 300; overflow-y: auto; }
+        /* Case Overlay */
+        #case-overlay { position: absolute; inset: 0; background: black; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .case-box { width: 200px; height: 200px; border: 3px solid gold; font-size: 5rem; display: flex; align-items: center; justify-content: center; animation: shake 0.5s infinite; }
+        
+        /* HUD */
+        #hud { position: absolute; bottom: 20px; left: 20px; display: none; }
+        .hud-bar { width: 200px; height: 10px; background: #333; margin-top: 5px; border-radius: 5px; }
+        .hud-fill { height: 100%; background: #00f3ff; width: 100%; }
 
-        .rarity-common { color: #aaa; }
-        .rarity-rare { color: #00aaff; text-shadow: 0 0 10px #00aaff; }
-        .rarity-epic { color: #aa00ff; text-shadow: 0 0 15px #aa00ff; }
-        .rarity-legendary { color: #ffd700; text-shadow: 0 0 20px #ffd700; }
+        /* Console */
+        #console { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,10,0,0.9); color: #0f0; font-family: monospace; padding: 20px; z-index: 200; display: none; }
 
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 50% { transform: translate(-1px, -2px) rotate(-1deg); } 100% { transform: translate(-3px, 0px) rotate(1deg); } }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
-    <!-- МУЗЫКА -->
-    <audio id="bg-music" loop>
-        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
-    </audio>
-
-    <!-- 3D МИР -->
+    <audio id="music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio>
     <div id="canvas-container"></div>
 
-    <!-- UI -->
-    <div id="ui-layer">
-        
-        <!-- ЗАСТАВКА -->
-        <div id="game-splash" class="interactive">
-            <div class="game-logo">BIRD GAME</div>
-            <div style="color: rgba(255,255,255,0.7); margin-top: -10px;">SPiKes SOFTWARE PRESENTS</div>
-            <div class="press-start" onclick="startApp()">НАЖМИТЕ ЧТОБЫ НАЧАТЬ</div>
+    <div id="ui">
+        <!-- TOP BAR -->
+        <div class="top-bar interactive">
+            <div style="font-weight: bold; letter-spacing: 2px;">BIRD GAME <span style="color:#666; font-size:0.8em">ALPHA</span></div>
+            <div class="currency">
+                <div class="curr-item"><span class="icon-coin">●</span> <span id="val-coins">0</span></div>
+                <div class="curr-item"><span class="icon-crys">◆</span> <span id="val-crys">0</span></div>
+                <div class="curr-item"><span class="icon-feather">🪶</span> <span id="val-feath">0</span></div>
+                <div class="curr-item" style="color: #888;">RANK: <span id="val-rank">СКОРЛУПА I</span></div>
+            </div>
         </div>
 
-        <!-- ГЛАВНОЕ МЕНЮ -->
+        <!-- MAIN MENU -->
         <div id="main-menu" class="interactive">
-            <div id="first-case-btn" class="menu-btn" style="border-color: #ffd700; color: #ffd700; display: none;" onclick="openFirstCase()">
-                ОТКРЫТЬ ПЕРВУЮ ПТИЦУ
+            <!-- Left Col -->
+            <div class="menu-col">
+                <div class="menu-btn" onclick="openSub('shop')">МАГАЗИН</div>
+                <div class="menu-btn" onclick="openSub('hangar')">ПТИЦЫ И СКИНЫ</div>
+                <div class="menu-btn" onclick="alert('Кланы скоро!')">КЛАНЫ</div>
+                <div class="menu-btn" onclick="alert('Топы скоро!')">ТОПЫ МИРА</div>
             </div>
-            <div class="menu-btn" onclick="startGameplay()">ИГРАТЬ</div>
-            <div class="menu-btn" onclick="alert('Магазин в разработке')">МАГАЗИН</div>
-            <div class="menu-btn" onclick="window.location.href='index.html'">ВЫХОД</div>
+
+            <!-- Center Col -->
+            <div class="menu-col center-col">
+                <div style="margin-bottom: 10px; color: #888;">ВАШ ПИТОМЕЦ</div>
+                <div class="bird-preview">
+                    <div class="bird-emoji" id="preview-icon">❓</div>
+                    <div id="preview-name" style="margin-top: 10px; font-weight: bold;">НЕТ ПТИЦЫ</div>
+                </div>
+                <div id="first-case-container">
+                    <div class="menu-btn" style="border-color: gold; color: gold; animation: pulse 1s infinite;" onclick="openCase()">ОТКРЫТЬ ПЕРВУЮ ПТИЦУ!</div>
+                </div>
+                <div class="menu-btn" style="width: 100%; text-align: center; background: rgba(255,255,255,0.1);">
+                    НИК: <span id="menu-nick" style="color: #00f3ff;">PLAYER</span>
+                </div>
+                <button class="play-btn" onclick="startGame()">ИГРАТЬ</button>
+            </div>
+
+            <!-- Right Col -->
+            <div class="menu-col">
+                <div class="menu-btn" onclick="openSub('settings')">НАСТРОЙКИ</div>
+                <div class="menu-btn" onclick="alert('Друзья скоро!')">ДРУЗЬЯ И ЧАТЫ</div>
+                <div style="flex:1"></div>
+                <div class="menu-btn" style="border-color: #ff4444; color: #ff4444;" onclick="window.location.href='index.html'">ВЫХОД</div>
+            </div>
         </div>
 
-        <!-- КЕЙС -->
-        <div id="case-overlay" class="interactive">
-            <h2 style="color: white; font-size: 2rem;">ВАШ ПЕРВЫЙ ПИТОМЕЦ</h2>
-            <div class="case-box" id="case-anim-box">?</div>
-            <div class="case-reveal" id="case-result-icon">🐦</div>
-            <div class="case-rarity" id="case-result-name">ГОЛУБЬ</div>
-            <button class="menu-btn" id="case-close-btn" style="display: none; margin-top: 30px; border-color: lime;" onclick="closeCase()">ЗАБРАТЬ</button>
-        </div>
-
-        <!-- HUD -->
-        <div id="hud">
-            <div class="hud-panel">
-                HP <div class="bar-container"><div class="bar-fill hp-fill" id="hp-bar"></div></div>
-            </div>
-            <div class="hud-panel">
-                ENERGY <div class="bar-container"><div class="bar-fill" id="energy-bar"></div></div>
-            </div>
-            <div class="hud-panel" style="border-color: #ffd700;">
-                RANK: <span id="rank-txt">СКОРЛУПА I</span>
+        <!-- SUB MENUS -->
+        <div id="sub-shop" class="sub-menu interactive hidden">
+            <div class="sub-header">МАГАЗИН <button class="close-btn" onclick="closeSub('shop')">X</button></div>
+            <div class="grid-content">
+                <div class="item-card">
+                    <div style="font-size: 2rem;">📦</div>
+                    <div>ЯЩИК "УДАЧА"</div>
+                    <div style="color: gold; margin: 10px 0;">500 МОНЕТ</div>
+                    <button class="menu-btn" style="padding: 10px;" onclick="buyCase()">КУПИТЬ</button>
+                </div>
+                <div class="item-card">
+                    <div style="font-size: 2rem;">🦅</div>
+                    <div>ОРЕЛ (LEGENDARY)</div>
+                    <div style="color: cyan; margin: 10px 0;">1000 КРИСТАЛЛОВ</div>
+                    <button class="menu-btn" style="padding: 10px; opacity: 0.5;" disabled>НЕДОСТУПНО</button>
+                </div>
             </div>
         </div>
 
-        <!-- КОНСОЛЬ -->
-        <div id="console" class="interactive">
-            <div>> SPiKes OS v1.0</div>
-            <div>> ELO_RATING: <span id="elo-val">1000</span></div>
-            <div>> USER_ID: LOCAL_GHOST</div>
-            <div>> TYPE 'HELP' FOR COMMANDS...</div>
-            <br>
-            <button onclick="document.getElementById('console').style.display='none'" style="background:red; color:white; border:none; padding:5px;">CLOSE</button>
+        <div id="sub-hangar" class="sub-menu interactive hidden">
+            <div class="sub-header">АНГАР <button class="close-btn" onclick="closeSub('hangar')">X</button></div>
+            <div class="grid-content" id="hangar-list">
+                <!-- JS fills this -->
+            </div>
         </div>
 
-    </div>
+        <div id="sub-settings" class="sub-menu interactive hidden">
+            <div class="sub-header">НАСТРОЙКИ <button class="close-btn" onclick="closeSub('settings')">X</button></div>
+            <div class="menu-btn" onclick="alert('Графика: Ультра (всегда)')">ГРАФИКА: ULTRA</div>
+            <div class="menu-btn" onclick="alert('Звук включен')">ЗВУК: 100%</div>
+            <div class="menu-btn" onclick="alert('Управление: WASD - Летать, Пробел - Вверх, Ё - Консоль')">УПРАВЛЕНИЕ</div>
+        </div>
 
-    <script>
-        // --- ДАННЫЕ ---
-        const BIRDS = {
-            pigeon: { name: "ГОЛУБЬ", icon: "🐦", rarity: "common", chance: 0.50, speed: 1.0, hp: 100, color: 0x888888 },
-            sparrow: { name: "ВОРОБЕЙ", icon: "🐤", rarity: "common", chance: 0.25, speed: 1.2, hp: 80, color: 0x8B4513 },
-            bullfinch: { name: "СНЕГИРЬ", icon: "🔴", rarity: "rare", chance: 0.10, speed: 1.1, hp: 90, color: 0xFF0000 },
-            crow: { name: "ВОРОН", icon: "🐦‍⬛", rarity: "rare", chance: 0.10, speed: 1.3, hp: 110, color: 0x111111 },
-            hummingbird: { name: "КОЛИБРИ", icon: "🌺", rarity: "epic", chance: 0.05, speed: 2.0, hp: 60, color: 0x00FF00 },
-            eagle: { name: "ОРЕЛ", icon: "🦅", rarity: "legendary", chance: 0.0, speed: 1.5, hp: 150, color: 0xFFD700 },
-            phoenix: { name: "ФЕНИКС", icon: "🔥", rarity: "legendary", chance: 0.0, speed: 1.8, hp: 200, color: 0xFF4500 }
-        };
-
-        let player = JSON.parse(localStorage.getItem('birdgame_save_v2')) || {
-            birds: [], selected: null, coins: 0, elo: 1000, isFirstTime: true
-        };
-
-        function save() { localStorage.setItem('birdgame_save_v2', JSON.stringify(player)); }
-
-        // --- THREE.JS ---
-        let scene, camera, renderer, birdMesh;
-        let keys = { w:false, a:false, s:false, d:false, space:false };
-        let gameActive = false;
-
-        function init3D() {
-            const container = document.getElementById('canvas-container');
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x87CEEB);
-            scene.fog = new THREE.Fog(0x87CEEB, 20, 100);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            container.appendChild(renderer.domElement);
-
-            // Свет
-            const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-            sun.position.set(50, 100, 50);
-            scene.add(sun);
-            scene.add(new THREE.AmbientLight(0x404040));
-
-            // Земля (сетка для стиля)
-            const grid = new THREE.GridHelper(500, 50, 0x00aaff, 0x222222);
-            scene.add(grid);
-            const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-            ground.rotation.x = -Math.PI/2;
-            ground.position.y = -0.1;
-            scene.add(ground);
-
-            // Игрок
-            const geo = new THREE.ConeGeometry(0.5, 2, 8);
-            const mat = new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true });
-            birdMesh = new THREE.Mesh(geo, mat);
-            birdMesh.rotation.x = Math.PI / 2;
-            birdMesh.position.y = 5;
-            scene.add(birdMesh);
-
-            // Крылья
-            const wingGeo = new THREE.BoxGeometry(2, 0.1, 0.5);
-            const wings = new THREE.Mesh(wingGeo, mat);
-            birdMesh.add(wings);
-
-            camera.position.set(0, 10, 20);
-
-            // Controls
-            document.addEventListener('keydown', e => {
-                if(e.code==='KeyW') keys.w=true;
-                if(e.code==='KeyS') keys.s=true;
-                if(e.code==='KeyA') keys.a=true;
-                if(e.code==='KeyD') keys.d=true;
-                if(e.code==='Space') keys.space=true;
-                if(e.code==='Backquote') toggleConsole();
-            });
-            document.addEventListener('keyup', e => {
-                if(e.code==='KeyW') keys.w=false;
-                if(e.code==='KeyS') keys.s=false;
-                if(e.code==='KeyA') keys.a=false;
-                if(e.code==='KeyD') keys.d=false;
-                if(e.code==='Space') keys.space=false;
-            });
-
-            animate();
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            if(gameActive && player.selected) {
-                const spd = BIRDS[player.selected].speed * 0.5;
-                if(keys.w) birdMesh.position.z -= spd;
-                if(keys.s) birdMesh.position.z += spd;
-                if(keys.a) birdMesh.position.x -= spd;
-                if(keys.d) birdMesh.position.x += spd;
-                if(keys.space) birdMesh.position.y += spd;
-                else if(birdMesh.position.y > 2) birdMesh.position.y -= 0.1;
-
-                birdMesh.rotation.z = keys.a ? 0.5 : (keys.d ? -0.5 : 0);
-                
-                camera.position.x += (birdMesh.position.x - camera.position.x) * 0.1;
-                camera.position.z += (birdMesh.position.z + 20 - camera.position.z) * 0.1;
-                camera.position.y += (birdMesh.position.y + 10 - camera.position.y) * 0.1;
-                camera.lookAt(birdMesh.position);
-            }
-            renderer.render(scene, camera);
-        }
-
-        // --- ЛОГИКА ИГРЫ ---
-
-        function startApp() {
-            document.getElementById('game-splash').style.opacity = 0;
-            setTimeout(() => {
-                document.getElementById('game-splash').style.display = 'none';
-                document.getElementById('main-menu').style.display = 'flex';
-                document.getElementById('bg-music').play().catch(()=>{});
-                
-                if(player.isFirstTime) {
-                    document.getElementById('first-case-btn').style.display = 'block';
-                }
-            }, 1000);
-            init3D();
-        }
-
-        function openFirstCase() {
-            document.getElementById('main-menu').style.display = 'none';
-            const overlay = document.getElementById('case-overlay');
-            overlay.style.display = 'flex';
-            
-            // Анимация тряски
-            setTimeout(() => {
-                document.getElementById('case-anim-box').style.display = 'none';
-                
-                // Рандом
-                const rand = Math.random();
-                let cum = 0;
-                let won = 'pigeon';
-                for(const [k, v] of Object.entries(BIRDS)) {
-                    if(v.chance > 0) {
-                        cum += v.chance;
-                        if(rand <= cum) { won = k; break; }
-                    }
-                }
-
-                // Результат
-                const b = BIRDS[won];
-                player.birds.push(won);
-                player.selected = won;
-                player.isFirstTime = false;
-                save();
-
-                const resIcon = document.getElementById('case-result-icon');
-                const resName = document.getElementById('case-result-name');
-                
-                resIcon.innerText = b.icon;
-                resIcon.style.display = 'block';
-                resName.innerText = b.name;
-                resName.className = 'case-rarity rarity-' + b.rarity;
-                
-                document.getElementById('case-close-btn').style.display = 'block';
-                
-                // Обновляем цвет птицы в 3D
-                birdMesh.material.color.setHex(b.color);
-
-            }, 2000);
-        }
-
-        function closeCase() {
-            document.getElementById('case-overlay').style.display = 'none';
-            document.getElementById('main-menu').style.display = 'flex';
-            document.getElementById('first-case-btn').style.display = 'none';
-        }
-
-        function startGameplay() {
-            if(!player.selected) return alert("Сначала получите птицу!");
-            document.getElementById('main-menu').style.display = 'none';
-            document.getElementById('hud').style.display = 'block';
-            gameActive = true;
-        }
-
-        function toggleConsole() {
-            const c = document.getElementById('console');
-            c.style.display = c.style.display === 'block' ? 'none' : 'block';
-            document.getElementById('elo-val').innerText = player.elo;
-        }
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-    </script>
-</body>
-</html>
+        <!-- CASE OVERLAY -->
+        <div id="case-overlay" class="interactive hidden">
+            <h2 style="font-size: 3rem; margin-bottom: 30px;">ВЫ ПАЛУЧИЛИ:</h2>
+            <div class="case-box" id="case-anim">?</div>
+            <div id="case-result" style="display:none; text-align: center;">
+                <div style="font-size: 8rem;" id="res-icon">🐦</div>
+                <div style="font-size: 2rem; font-weight: bold;" id="res-name">ГОЛУБЬ</div>
+                <div style="font-size: 1.5rem; color: #aaa;" id="res-rarity">COMMON</div>
+                <button class="menu-btn" style="margin-top: 30px; border-color: lime;" onclick
