@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>NS LAUNCHER [BIOS MODE]</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        :root {
+            --bios-blue: #0000AA;
+            --bios-gray: #AAAAAA;
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bios-blue);
+            color: white;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        /* Эффект старого монитора */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .container {
+            width: 800px;
+            border: 4px double white;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        h1, h2, p { margin: 5px 0; text-transform: uppercase; }
+        
+        .header { border-bottom: 2px solid white; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        
+        /* Логотип Треугольник */
+        .logo-triangle {
+            width: 0; height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-bottom: 40px solid white;
+            position: relative;
+            animation: glow 2s infinite alternate;
+        }
+        .logo-triangle::after {
+            content: ''; position: absolute;
+            top: 2px; left: -23px;
+            border-left: 23px solid transparent;
+            border-right: 23px solid transparent;
+            border-bottom: 37px solid var(--bios-blue);
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px var(--neon-blue)); border-bottom-color: var(--neon-blue); }
+            to { filter: drop-shadow(0 0 15px var(--neon-pink)); border-bottom-color: var(--neon-pink); }
+        }
+
+        .menu-item {
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+        .menu-item:hover, .selected {
+            background-color: white;
+            color: var(--bios-blue);
+        }
+
+        .footer {
+            position: absolute; bottom: 10px; left: 20px; right: 20px;
+            border-top: 1px dashed white; padding-top: 10px;
+            font-size: 1.2rem; color: var(--bios-gray);
+        }
+
+        .hidden { display: none; }
+        
+        .glitch-text { animation: glitch 1s linear infinite; }
+        @keyframes glitch { 2%, 64% { transform: translate(2px,0) skew(0deg); } 4%, 60% { transform: translate(-2px,0) skew(0deg); } 62% { transform: translate(0,0) skew(5deg); } }
+
+        #boot-screen { text-align: center; }
+        .progress-bar { width: 100%; height: 20px; border: 1px solid white; margin-top: 20px; }
+        .progress-fill { height: 100%; background: white; width: 0%; transition: width 0.1s; }
+
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+
+    <!-- ЭКРАН ЗАГРУЗКИ (BOOT) -->
+    <div id="boot-screen" class="container">
+        <h1>NASVSEH SOFTWARE BIOS (C) 2026</h1>
+        <p>CPU: SPK CORE v1.0</p>
+        <p>MEMORY TEST: 640K OK</p>
+        <br>
+        <p class="glitch-text">DETECTING HARDWARE...</p>
+        <div class="progress-bar"><div class="progress-fill" id="boot-progress"></div></div>
+    </div>
+
+    <!-- ГЛАВНОЕ МЕНЮ БИОСА -->
+    <div id="main-bios" class="container hidden">
+        <div class="header">
+            <div style="display:flex; align-items:center; gap: 15px;">
+                <div class="logo-triangle"></div>
+                <h2>NS GAMES LAUNCHER</h2>
+            </div>
+            <div>v1.0.4 BETA</div>
+        </div>
+
+        <div id="device-selection">
+            <p>>> SELECT INPUT DEVICE <<</p>
+            <div class="menu-item" onclick="selectDevice('PC')">PC - KEYBOARD & MOUSE</div>
+            <div class="menu-item" onclick="selectDevice('PS5')">PLAYSTATION 5 CONTROLLER</div>
+            <div class="menu-item" onclick="selectDevice('XBOX')">XBOX SERIES X</div>
+            <div class="menu-item" onclick="selectDevice('OTHER')">OTHER / UNKNOWN</div>
+        </div>
+
+        <div id="game-list" class="hidden">
+            <p>>> SELECT EXECUTABLE <<</p>
+            <div class="menu-item" onclick="launchGame('birdgame')">
+                <span>BIRD GAME 1 (BETA)</span>
+                <span>[INSTALLED]</span>
+            </div>
+            <div class="menu-item" style="color: gray; cursor: not-allowed;">
+                <span>SPIKE DASH</span>
+                <span>[LOCKED]</span>
+            </div>
+            <div class="menu-item" style="color: gray; cursor: not-allowed;">
+                <span>SPK CLICKER</span>
+                <span>[LOCKED]</span>
+            </div>
+            <br>
+            <div class="menu-item" onclick="resetData()">WIPE SAVE DATA (RESET)</div>
+        </div>
+
+        <div class="footer">
+            SAPPHIRES (SAP): <span id="sap-count">0</span> | UPTIME: <span id="uptime">0</span> MIN
+        </div>
+    </div>
+
+    <script>
+        // --- ЗВУК БИОСА (Синтезатор) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(freq = 440, type = 'square', duration = 0.1) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // --- ДАННЫЕ ---
+        let userData = JSON.parse(localStorage.getItem('ns_launcher_data')) || {
+            device: null,
+            sapphires: 0,
+            minutes: 0
+        };
+
+        function saveData() {
+            localStorage.setItem('ns_launcher_data', JSON.stringify(userData));
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('sap-count').innerText = userData.sapphires;
+            document.getElementById('uptime').innerText = userData.minutes;
+        }
+
+        // --- ЛОГИКА ЗАГРУЗКИ ---
+        window.onload = () => {
+            let progress = 0;
+            const bar = document.getElementById('boot-progress');
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if(progress > 100) progress = 100;
+                bar.style.width = progress + '%';
+                playBeep(100 + progress * 5, 'sawtooth', 0.05); // Звук загрузки
+                
+                if(progress === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.getElementById('boot-screen').classList.add('hidden');
+                        document.getElementById('main-bios').classList.remove('hidden');
+                        playBeep(800, 'sine', 0.3); // Звук готовности
+                        updateUI();
+                    }, 500);
+                }
+            }, 100);
+        };
+
+        // --- НАВИГАЦИЯ ---
+        function selectDevice(dev) {
+            playBeep(600);
+            userData.device = dev;
+            saveData();
+            
+            // Анимация переключения
+            const list = document.getElementById('device-selection');
+            list.innerHTML = `<p style="color: lime">DEVICE DETECTED: ${dev}</p><p>LOADING KERNEL...</p>`;
+            
+            setTimeout(() => {
+                document.getElementById('device-selection').classList.add('hidden');
+                document.getElementById('game-list').classList.remove('hidden');
+            }, 1000);
+        }
+
+        function launchGame(gameId) {
+            playBeep(1200, 'square', 0.5);
+            // Увеличиваем время
+            userData.minutes++;
+            saveData();
+            
+            alert("ЗАПУСК " + gameId.toUpperCase() + "...");
+            // Переход на игру
+            window.location.href = "game.html"; 
+        }
+
+        function resetData() {
+            if(confirm("ВЫ УВЕРЕНЫ? ВСЕ САПФИРЫ БУДУТ УДАЛЕНЫ.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Добавляем звук при наведении
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('mouseenter', () => playBeep(200, 'sine', 0.05));
+        });
+
+    </script>
+</body>
+</html>
