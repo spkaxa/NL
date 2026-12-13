@@ -2,252 +2,225 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>NS LAUNCHER [BIOS MODE]</title>
+    <title>SPiKes LAUNCHER v1.0.0</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;500&display=swap');
 
         :root {
-            --bios-blue: #0000AA;
-            --bios-gray: #AAAAAA;
-            --neon-pink: #ff00ff;
-            --neon-blue: #00ffff;
+            --primary: #00f3ff; /* Cyan */
+            --secondary: #bc13fe; /* Purple/Pink */
+            --bg: #050505;
+            --panel: #111;
+            --text: #eee;
         }
 
         body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bios-blue);
-            color: white;
-            font-family: 'VT323', monospace;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            user-select: none;
+            margin: 0; padding: 0; background-color: var(--bg); color: var(--text);
+            font-family: 'Roboto', sans-serif; overflow: hidden; height: 100vh;
+            display: flex; flex-direction: column;
         }
 
-        /* Эффект старого монитора */
-        .crt-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-            z-index: 10;
+        /* --- ЗАСТАВКА (SPLASH) --- */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: opacity 1s;
         }
-
-        .container {
-            width: 800px;
-            border: 4px double white;
-            padding: 20px;
-            position: relative;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        .logo-text {
+            font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
         }
-
-        h1, h2, p { margin: 5px 0; text-transform: uppercase; }
+        .sub-logo { font-size: 1.5rem; color: #666; margin-top: 10px; letter-spacing: 5px; }
         
-        .header { border-bottom: 2px solid white; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 20px var(--primary); } 100% { opacity: 0.8; } }
+
+        /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
+        header {
+            height: 60px; background: var(--panel); border-bottom: 1px solid #333;
+            display: flex; align-items: center; padding: 0 20px; justify-content: space-between;
+        }
+        .brand { font-family: 'Orbitron'; font-weight: bold; color: var(--primary); font-size: 1.2rem; }
+        .user-stats { font-size: 0.9rem; color: #888; }
+        .sap-count { color: var(--secondary); font-weight: bold; }
+
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+
+        /* Сайдбар */
+        aside {
+            width: 250px; background: #0a0a0a; border-right: 1px solid #222;
+            display: flex; flex-direction: column; padding: 20px;
+        }
+        .nav-item {
+            padding: 15px; margin-bottom: 5px; cursor: pointer; border-radius: 4px;
+            transition: 0.2s; color: #888; font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: var(--primary); border-left: 3px solid var(--primary); }
+
+        /* Контент */
+        main { flex: 1; padding: 40px; overflow-y: auto; background: radial-gradient(circle at top right, #1a1a2e, #000); }
         
-        /* Логотип Треугольник */
-        .logo-triangle {
-            width: 0; height: 0;
-            border-left: 25px solid transparent;
-            border-right: 25px solid transparent;
-            border-bottom: 40px solid white;
-            position: relative;
-            animation: glow 2s infinite alternate;
-        }
-        .logo-triangle::after {
-            content: ''; position: absolute;
-            top: 2px; left: -23px;
-            border-left: 23px solid transparent;
-            border-right: 23px solid transparent;
-            border-bottom: 37px solid var(--bios-blue);
-        }
+        h2 { font-family: 'Orbitron'; margin-top: 0; }
 
-        @keyframes glow {
-            from { filter: drop-shadow(0 0 5px var(--neon-blue)); border-bottom-color: var(--neon-blue); }
-            to { filter: drop-shadow(0 0 15px var(--neon-pink)); border-bottom-color: var(--neon-pink); }
-        }
-
-        .menu-item {
-            padding: 10px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-        }
-        .menu-item:hover, .selected {
-            background-color: white;
-            color: var(--bios-blue);
-        }
-
-        .footer {
-            position: absolute; bottom: 10px; left: 20px; right: 20px;
-            border-top: 1px dashed white; padding-top: 10px;
-            font-size: 1.2rem; color: var(--bios-gray);
-        }
-
-        .hidden { display: none; }
+        /* Карточки игр */
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
         
-        .glitch-text { animation: glitch 1s linear infinite; }
-        @keyframes glitch { 2%, 64% { transform: translate(2px,0) skew(0deg); } 4%, 60% { transform: translate(-2px,0) skew(0deg); } 62% { transform: translate(0,0) skew(5deg); } }
+        .game-card {
+            background: var(--panel); border: 1px solid #333; border-radius: 8px;
+            overflow: hidden; transition: 0.3s; position: relative;
+        }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 243, 255, 0.1); border-color: var(--primary); }
+        
+        .card-img {
+            height: 140px; background: #222; display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: #444;
+        }
+        .card-body { padding: 20px; }
+        .card-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; }
+        .card-status { font-size: 0.8rem; color: #666; margin-bottom: 15px; display: block; }
+        
+        .btn-launch {
+            width: 100%; padding: 10px; border: none; border-radius: 4px;
+            background: #333; color: white; cursor: pointer; font-weight: bold; transition: 0.2s;
+        }
+        .btn-launch.playable { background: var(--primary); color: black; }
+        .btn-launch.playable:hover { background: #fff; }
+        .btn-launch.download { background: var(--secondary); }
+        .btn-launch.joke { background: transparent; border: 1px dashed #444; color: #444; cursor: not-allowed; }
 
-        #boot-screen { text-align: center; }
-        .progress-bar { width: 100%; height: 20px; border: 1px solid white; margin-top: 20px; }
-        .progress-fill { height: 100%; background: white; width: 0%; transition: width 0.1s; }
+        footer {
+            padding: 10px 20px; background: var(--panel); border-top: 1px solid #333;
+            font-size: 0.8rem; color: #555; display: flex; justify-content: space-between;
+        }
+        a { color: var(--primary); text-decoration: none; }
 
     </style>
 </head>
 <body>
 
-    <div class="crt-overlay"></div>
-
-    <!-- ЭКРАН ЗАГРУЗКИ (BOOT) -->
-    <div id="boot-screen" class="container">
-        <h1>NASVSEH SOFTWARE BIOS (C) 2026</h1>
-        <p>CPU: SPK CORE v1.0</p>
-        <p>MEMORY TEST: 640K OK</p>
-        <br>
-        <p class="glitch-text">DETECTING HARDWARE...</p>
-        <div class="progress-bar"><div class="progress-fill" id="boot-progress"></div></div>
+    <!-- ЗАСТАВКА -->
+    <div id="splash-screen">
+        <div class="logo-text">SPiKes SOFTWARE</div>
+        <div class="sub-logo">LAUNCHER SYSTEM</div>
     </div>
 
-    <!-- ГЛАВНОЕ МЕНЮ БИОСА -->
-    <div id="main-bios" class="container hidden">
-        <div class="header">
-            <div style="display:flex; align-items:center; gap: 15px;">
-                <div class="logo-triangle"></div>
-                <h2>NS GAMES LAUNCHER</h2>
-            </div>
-            <div>v1.0.4 BETA</div>
+    <!-- ШАПКА -->
+    <header>
+        <div class="brand">SPiKes LAUNCHER <span style="font-size:0.7em; color:#666">v1.0.0</span></div>
+        <div class="user-stats">
+            SAFIRY: <span class="sap-count" id="sap-display">0</span> SAP | 
+            DEVICE: <span id="device-display">UNKNOWN</span>
         </div>
+    </header>
 
-        <div id="device-selection">
-            <p>>> SELECT INPUT DEVICE <<</p>
-            <div class="menu-item" onclick="selectDevice('PC')">PC - KEYBOARD & MOUSE</div>
-            <div class="menu-item" onclick="selectDevice('PS5')">PLAYSTATION 5 CONTROLLER</div>
-            <div class="menu-item" onclick="selectDevice('XBOX')">XBOX SERIES X</div>
-            <div class="menu-item" onclick="selectDevice('OTHER')">OTHER / UNKNOWN</div>
-        </div>
+    <div class="main-container">
+        <!-- БОКОВОЕ МЕНЮ -->
+        <aside>
+            <div class="nav-item active">БИБЛИОТЕКА</div>
+            <div class="nav-item" onclick="alert('Магазин пока пуст, но скоро тут будут сапфиры!')">МАГАЗИН SAP</div>
+            <div class="nav-item" onclick="window.open('https://t.me/nasvseh', '_blank')">TG: NASVSEH</div>
+            <div style="flex:1"></div>
+            <div class="nav-item" onclick="resetData()" style="color: #ff4444;">СБРОС ДАННЫХ</div>
+        </aside>
 
-        <div id="game-list" class="hidden">
-            <p>>> SELECT EXECUTABLE <<</p>
-            <div class="menu-item" onclick="launchGame('birdgame')">
-                <span>BIRD GAME 1 (BETA)</span>
-                <span>[INSTALLED]</span>
-            </div>
-            <div class="menu-item" style="color: gray; cursor: not-allowed;">
-                <span>SPIKE DASH</span>
-                <span>[LOCKED]</span>
-            </div>
-            <div class="menu-item" style="color: gray; cursor: not-allowed;">
-                <span>SPK CLICKER</span>
-                <span>[LOCKED]</span>
-            </div>
-            <br>
-            <div class="menu-item" onclick="resetData()">WIPE SAVE DATA (RESET)</div>
-        </div>
+        <!-- ОСНОВНАЯ ЧАСТЬ -->
+        <main>
+            <h2>МОИ ИГРЫ</h2>
+            <div class="games-grid">
 
-        <div class="footer">
-            SAPPHIRES (SAP): <span id="sap-count">0</span> | UPTIME: <span id="uptime">0</span> MIN
-        </div>
+                <!-- BIRD GAME -->
+                <div class="game-card">
+                    <div class="card-img" style="background: linear-gradient(45deg, #00aaff, #0055ff); color: white;">🐦</div>
+                    <div class="card-body">
+                        <div class="card-title">BIRD GAME 1</div>
+                        <span class="card-status">STATUS: INSTALLED (BETA)</span>
+                        <button class="btn-launch playable" onclick="launchGame('birdgame')">ИГРАТЬ</button>
+                    </div>
+                </div>
+
+                <!-- APEX GARAGE -->
+                <div class="game-card">
+                    <div class="card-img" style="background: linear-gradient(45deg, #ff9900, #ff4400); color: white;">🏎️</div>
+                    <div class="card-body">
+                        <div class="card-title">APEX GARAGE</div>
+                        <span class="card-status">STATUS: TEST BUILD</span>
+                        <button class="btn-launch playable" onclick="window.open('https://spkaxa.github.io/apexgarage/', '_blank')">ЗАПУСТИТЬ WEB</button>
+                    </div>
+                </div>
+
+                <!-- SPK CLICKER -->
+                <div class="game-card">
+                    <div class="card-img" style="background: linear-gradient(45deg, #aa00ff, #5500aa); color: white;">🖱️</div>
+                    <div class="card-body">
+                        <div class="card-title">SPK CLICKER</div>
+                        <span class="card-status">STATUS: EXE AVAILABLE</span>
+                        <button class="btn-launch download" onclick="window.open('https://t.me/nasvseh/202', '_blank')">СКАЧАТЬ .EXE</button>
+                    </div>
+                </div>
+
+                <!-- AI HOCKEY (JOKE) -->
+                <div class="game-card" style="opacity: 0.6;">
+                    <div class="card-img" style="background: #222; color: #555;">🏒</div>
+                    <div class="card-body">
+                        <div class="card-title">AI HOCKEY</div>
+                        <span class="card-status">СТАТУС: УЖЕ НЕ В МОДЕ ):</span>
+                        <button class="btn-launch joke" disabled>АРХИВНОЕ</button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
+
+    <footer>
+        <div>© 2026 SPiKes Software. All rights reserved.</div>
+        <div>Follow us: <a href="https://t.me/nasvseh" target="_blank">t.me/nasvseh</a></div>
+    </footer>
 
     <script>
-        // --- ЗВУК БИОСА (Синтезатор) ---
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playBeep(freq = 440, type = 'square', duration = 0.1) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.value = freq;
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
-            osc.stop(audioCtx.currentTime + duration);
-        }
-
         // --- ДАННЫЕ ---
-        let userData = JSON.parse(localStorage.getItem('ns_launcher_data')) || {
-            device: null,
+        let userData = JSON.parse(localStorage.getItem('spikes_launcher_data')) || {
+            device: "PC",
             sapphires: 0,
             minutes: 0
         };
 
         function saveData() {
-            localStorage.setItem('ns_launcher_data', JSON.stringify(userData));
+            localStorage.setItem('spikes_launcher_data', JSON.stringify(userData));
             updateUI();
         }
 
         function updateUI() {
-            document.getElementById('sap-count').innerText = userData.sapphires;
-            document.getElementById('uptime').innerText = userData.minutes;
-        }
-
-        // --- ЛОГИКА ЗАГРУЗКИ ---
-        window.onload = () => {
-            let progress = 0;
-            const bar = document.getElementById('boot-progress');
-            const interval = setInterval(() => {
-                progress += Math.random() * 15;
-                if(progress > 100) progress = 100;
-                bar.style.width = progress + '%';
-                playBeep(100 + progress * 5, 'sawtooth', 0.05); // Звук загрузки
-                
-                if(progress === 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        document.getElementById('boot-screen').classList.add('hidden');
-                        document.getElementById('main-bios').classList.remove('hidden');
-                        playBeep(800, 'sine', 0.3); // Звук готовности
-                        updateUI();
-                    }, 500);
-                }
-            }, 100);
-        };
-
-        // --- НАВИГАЦИЯ ---
-        function selectDevice(dev) {
-            playBeep(600);
-            userData.device = dev;
-            saveData();
-            
-            // Анимация переключения
-            const list = document.getElementById('device-selection');
-            list.innerHTML = `<p style="color: lime">DEVICE DETECTED: ${dev}</p><p>LOADING KERNEL...</p>`;
-            
-            setTimeout(() => {
-                document.getElementById('device-selection').classList.add('hidden');
-                document.getElementById('game-list').classList.remove('hidden');
-            }, 1000);
-        }
-
-        function launchGame(gameId) {
-            playBeep(1200, 'square', 0.5);
-            // Увеличиваем время
-            userData.minutes++;
-            saveData();
-            
-            alert("ЗАПУСК " + gameId.toUpperCase() + "...");
-            // Переход на игру
-            window.location.href = "game.html"; 
+            document.getElementById('sap-display').innerText = userData.sapphires;
+            document.getElementById('device-display').innerText = userData.device;
         }
 
         function resetData() {
-            if(confirm("ВЫ УВЕРЕНЫ? ВСЕ САПФИРЫ БУДУТ УДАЛЕНЫ.")) {
+            if(confirm("Сбросить все сапфиры и статистику?")) {
                 localStorage.clear();
                 location.reload();
             }
         }
 
-        // Добавляем звук при наведении
-        document.querySelectorAll('.menu-item').forEach(item => {
-            item.addEventListener('mouseenter', () => playBeep(200, 'sine', 0.05));
-        });
+        // --- ЗАГРУЗКА ---
+        window.onload = () => {
+            updateUI();
+            // Убираем заставку через 2.5 секунды
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.remove(), 1000);
+            }, 2500);
+        };
 
+        function launchGame(gameId) {
+            if(gameId === 'birdgame') {
+                userData.minutes++;
+                saveData();
+                window.location.href = "game.html";
+            }
+        }
     </script>
 </body>
 </html>
