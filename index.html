@@ -5,167 +5,126 @@
     <title>SPiKes LAUNCHER v1.0.0</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;500&display=swap');
-
-        :root {
-            --primary: #00f3ff; /* Cyan */
-            --secondary: #bc13fe; /* Purple/Pink */
-            --bg: #050505;
-            --panel: #111;
-            --text: #eee;
-        }
-
-        body {
-            margin: 0; padding: 0; background-color: var(--bg); color: var(--text);
-            font-family: 'Roboto', sans-serif; overflow: hidden; height: 100vh;
-            display: flex; flex-direction: column;
-        }
-
-        /* --- ЗАСТАВКА (SPLASH) --- */
-        #splash-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: black; z-index: 999; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; transition: opacity 1s;
-        }
-        .logo-text {
-            font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 700;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            animation: pulse 2s infinite;
-        }
-        .sub-logo { font-size: 1.5rem; color: #666; margin-top: 10px; letter-spacing: 5px; }
+        :root { --primary: #00f3ff; --secondary: #bc13fe; --bg: #050505; --panel: #111; }
+        body { margin: 0; background: var(--bg); color: white; font-family: 'Roboto', sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
         
-        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 20px var(--primary); } 100% { opacity: 0.8; } }
-
-        /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
-        header {
-            height: 60px; background: var(--panel); border-bottom: 1px solid #333;
-            display: flex; align-items: center; padding: 0 20px; justify-content: space-between;
-        }
-        .brand { font-family: 'Orbitron'; font-weight: bold; color: var(--primary); font-size: 1.2rem; }
-        .user-stats { font-size: 0.9rem; color: #888; }
-        .sap-count { color: var(--secondary); font-weight: bold; }
-
-        .main-container { display: flex; flex: 1; overflow: hidden; }
-
-        /* Сайдбар */
-        aside {
-            width: 250px; background: #0a0a0a; border-right: 1px solid #222;
-            display: flex; flex-direction: column; padding: 20px;
-        }
-        .nav-item {
-            padding: 15px; margin-bottom: 5px; cursor: pointer; border-radius: 4px;
-            transition: 0.2s; color: #888; font-weight: 500;
-        }
-        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: var(--primary); border-left: 3px solid var(--primary); }
-
-        /* Контент */
+        /* Splash */
+        #splash { position: fixed; inset: 0; background: black; z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 1s; }
+        .logo { font-family: 'Orbitron'; font-size: 4rem; background: linear-gradient(90deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: pulse 2s infinite; }
+        
+        /* Login Modal */
+        #login-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .login-box { background: var(--panel); padding: 40px; border: 1px solid var(--primary); border-radius: 10px; text-align: center; width: 300px; }
+        input { background: #222; border: 1px solid #444; color: white; padding: 10px; width: 100%; margin: 10px 0; font-family: 'Orbitron'; }
+        
+        /* Main UI */
+        header { height: 70px; background: var(--panel); border-bottom: 1px solid #333; display: flex; align-items: center; padding: 0 30px; justify-content: space-between; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 40px; height: 40px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+        .username { font-family: 'Orbitron'; color: var(--primary); }
+        
+        .container { display: flex; flex: 1; }
+        aside { width: 250px; background: #0a0a0a; padding: 20px; border-right: 1px solid #222; }
+        .nav-item { padding: 15px; cursor: pointer; color: #888; margin-bottom: 5px; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { color: var(--primary); background: #1a1a1a; border-left: 3px solid var(--primary); }
+        
         main { flex: 1; padding: 40px; overflow-y: auto; background: radial-gradient(circle at top right, #1a1a2e, #000); }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
         
-        h2 { font-family: 'Orbitron'; margin-top: 0; }
-
-        /* Карточки игр */
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        
-        .game-card {
-            background: var(--panel); border: 1px solid #333; border-radius: 8px;
-            overflow: hidden; transition: 0.3s; position: relative;
-        }
-        .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 243, 255, 0.1); border-color: var(--primary); }
-        
-        .card-img {
-            height: 140px; background: #222; display: flex; align-items: center; justify-content: center;
-            font-size: 3rem; color: #444;
-        }
+        .game-card { background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid #333; transition: 0.3s; position: relative; }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,243,255,0.1); }
+        .card-img { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
         .card-body { padding: 20px; }
-        .card-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; }
-        .card-status { font-size: 0.8rem; color: #666; margin-bottom: 15px; display: block; }
-        
-        .btn-launch {
-            width: 100%; padding: 10px; border: none; border-radius: 4px;
-            background: #333; color: white; cursor: pointer; font-weight: bold; transition: 0.2s;
-        }
-        .btn-launch.playable { background: var(--primary); color: black; }
-        .btn-launch.playable:hover { background: #fff; }
-        .btn-launch.download { background: var(--secondary); }
-        .btn-launch.joke { background: transparent; border: 1px dashed #444; color: #444; cursor: not-allowed; }
+        .btn-play { width: 100%; padding: 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-installed { background: var(--primary); color: black; }
+        .btn-installed:hover { background: white; }
+        .btn-download { background: var(--secondary); color: white; }
+        .btn-joke { background: transparent; border: 1px dashed #444; color: #555; cursor: not-allowed; }
 
-        footer {
-            padding: 10px 20px; background: var(--panel); border-top: 1px solid #333;
-            font-size: 0.8rem; color: #555; display: flex; justify-content: space-between;
-        }
-        a { color: var(--primary); text-decoration: none; }
-
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
     </style>
 </head>
 <body>
 
-    <!-- ЗАСТАВКА -->
-    <div id="splash-screen">
-        <div class="logo-text">SPiKes SOFTWARE</div>
-        <div class="sub-logo">LAUNCHER SYSTEM</div>
+    <!-- Заставка -->
+    <div id="splash">
+        <div class="logo">SPiKes SOFTWARE</div>
+        <div style="color: #666; margin-top: 10px;">LAUNCHER SYSTEM v1.0.0</div>
     </div>
 
-    <!-- ШАПКА -->
+    <!-- Регистрация -->
+    <div id="login-modal">
+        <div class="login-box">
+            <h2 style="font-family: 'Orbitron'; color: var(--primary);">СОЗДАТЬ ПРОФИЛЬ</h2>
+            <p style="color: #888; font-size: 0.9rem;">Введите ваш позывной пилота</p>
+            <input type="text" id="nick-input" placeholder="НИКНЕЙМ" maxlength="12">
+            <button class="btn-play btn-installed" onclick="registerUser()">ВОЙТИ В СИСТЕМУ</button>
+        </div>
+    </div>
+
+    <!-- Шапка -->
     <header>
-        <div class="brand">SPiKes LAUNCHER <span style="font-size:0.7em; color:#666">v1.0.0</span></div>
-        <div class="user-stats">
-            SAFIRY: <span class="sap-count" id="sap-display">0</span> SAP | 
-            DEVICE: <span id="device-display">UNKNOWN</span>
+        <div style="font-family: 'Orbitron'; font-weight: bold; font-size: 1.2rem;">SPiKes LIBRARY</div>
+        <div class="user-profile">
+            <div style="text-align: right;">
+                <div class="username" id="display-nick">GUEST</div>
+                <div style="font-size: 0.8rem; color: #888;">SAFIRY: <span id="sap-count" style="color: var(--secondary)">0</span></div>
+            </div>
+            <div class="avatar" id="display-avatar">?</div>
         </div>
     </header>
 
-    <div class="main-container">
-        <!-- БОКОВОЕ МЕНЮ -->
+    <div class="container">
         <aside>
             <div class="nav-item active">БИБЛИОТЕКА</div>
-            <div class="nav-item" onclick="alert('Магазин пока пуст, но скоро тут будут сапфиры!')">МАГАЗИН SAP</div>
+            <div class="nav-item" onclick="alert('Магазин SAP скоро откроется!')">МАГАЗИН</div>
             <div class="nav-item" onclick="window.open('https://t.me/nasvseh', '_blank')">TG: NASVSEH</div>
             <div style="flex:1"></div>
-            <div class="nav-item" onclick="resetData()" style="color: #ff4444;">СБРОС ДАННЫХ</div>
+            <div class="nav-item" onclick="resetData()" style="color: #ff4444;">СБРОС АККАУНТА</div>
         </aside>
 
-        <!-- ОСНОВНАЯ ЧАСТЬ -->
         <main>
-            <h2>МОИ ИГРЫ</h2>
+            <h2 style="font-family: 'Orbitron'; margin-bottom: 30px;">ДОСТУПНЫЕ СИМУЛЯТОРЫ</h2>
             <div class="games-grid">
-
-                <!-- BIRD GAME -->
+                
+                <!-- Bird Game -->
                 <div class="game-card">
-                    <div class="card-img" style="background: linear-gradient(45deg, #00aaff, #0055ff); color: white;">🐦</div>
+                    <div class="card-img" style="background: linear-gradient(45deg, #00aaff, #0055ff);">🐦</div>
                     <div class="card-body">
-                        <div class="card-title">BIRD GAME 1</div>
-                        <span class="card-status">STATUS: INSTALLED (BETA)</span>
-                        <button class="btn-launch playable" onclick="launchGame('birdgame')">ИГРАТЬ</button>
+                        <div style="font-weight: bold; font-size: 1.1rem;">BIRD GAME 1</div>
+                        <div style="font-size: 0.8rem; color: #888; margin: 5px 0;">STATUS: INSTALLED</div>
+                        <button class="btn-play btn-installed" onclick="launchLocal('game.html')">ИГРАТЬ</button>
                     </div>
                 </div>
 
-                <!-- APEX GARAGE -->
+                <!-- Apex Garage -->
                 <div class="game-card">
-                    <div class="card-img" style="background: linear-gradient(45deg, #ff9900, #ff4400); color: white;">🏎️</div>
+                    <div class="card-img" style="background: linear-gradient(45deg, #ff9900, #ff4400);">🏎️</div>
                     <div class="card-body">
-                        <div class="card-title">APEX GARAGE</div>
-                        <span class="card-status">STATUS: TEST BUILD</span>
-                        <button class="btn-launch playable" onclick="window.open('https://spkaxa.github.io/apexgarage/', '_blank')">ЗАПУСТИТЬ WEB</button>
+                        <div style="font-weight: bold; font-size: 1.1rem;">APEX GARAGE</div>
+                        <div style="font-size: 0.8rem; color: #888; margin: 5px 0;">STATUS: TEST BUILD</div>
+                        <!-- Если файл лежит рядом, ставь apexgarage.html. Если нет - ссылку -->
+                        <button class="btn-play btn-installed" onclick="launchLocal('https://spkaxa.github.io/apexgarage/')">ЗАПУСТИТЬ</button>
                     </div>
                 </div>
 
-                <!-- SPK CLICKER -->
+                <!-- SPK Clicker -->
                 <div class="game-card">
-                    <div class="card-img" style="background: linear-gradient(45deg, #aa00ff, #5500aa); color: white;">🖱️</div>
+                    <div class="card-img" style="background: linear-gradient(45deg, #aa00ff, #5500aa);">🖱️</div>
                     <div class="card-body">
-                        <div class="card-title">SPK CLICKER</div>
-                        <span class="card-status">STATUS: EXE AVAILABLE</span>
-                        <button class="btn-launch download" onclick="window.open('https://t.me/nasvseh/202', '_blank')">СКАЧАТЬ .EXE</button>
+                        <div style="font-weight: bold; font-size: 1.1rem;">SPK CLICKER</div>
+                        <div style="font-size: 0.8rem; color: #888; margin: 5px 0;">STATUS: EXE FILE</div>
+                        <button class="btn-play btn-download" onclick="window.open('https://t.me/nasvseh/202', '_blank')">СКАЧАТЬ .EXE</button>
                     </div>
                 </div>
 
-                <!-- AI HOCKEY (JOKE) -->
-                <div class="game-card" style="opacity: 0.6;">
-                    <div class="card-img" style="background: #222; color: #555;">🏒</div>
+                <!-- AI Hockey -->
+                <div class="game-card" style="opacity: 0.5;">
+                    <div class="card-img" style="background: #222;">🏒</div>
                     <div class="card-body">
-                        <div class="card-title">AI HOCKEY</div>
-                        <span class="card-status">СТАТУС: УЖЕ НЕ В МОДЕ ):</span>
-                        <button class="btn-launch joke" disabled>АРХИВНОЕ</button>
+                        <div style="font-weight: bold; font-size: 1.1rem;">AI HOCKEY</div>
+                        <div style="font-size: 0.8rem; color: #888; margin: 5px 0;">СТАТУС: УЖЕ НЕ В МОДЕ ):</div>
+                        <button class="btn-play btn-joke" disabled>АРХИВ</button>
                     </div>
                 </div>
 
@@ -173,54 +132,57 @@
         </main>
     </div>
 
-    <footer>
-        <div>© 2026 SPiKes Software. All rights reserved.</div>
-        <div>Follow us: <a href="https://t.me/nasvseh" target="_blank">t.me/nasvseh</a></div>
-    </footer>
-
     <script>
-        // --- ДАННЫЕ ---
-        let userData = JSON.parse(localStorage.getItem('spikes_launcher_data')) || {
-            device: "PC",
-            sapphires: 0,
-            minutes: 0
-        };
+        let user = JSON.parse(localStorage.getItem('spikes_user')) || null;
 
-        function saveData() {
-            localStorage.setItem('spikes_launcher_data', JSON.stringify(userData));
+        function init() {
+            // Заставка
+            setTimeout(() => {
+                document.getElementById('splash').style.opacity = 0;
+                setTimeout(() => document.getElementById('splash').remove(), 1000);
+                
+                // Проверка аккаунта
+                if(!user) {
+                    document.getElementById('login-modal').style.display = 'flex';
+                } else {
+                    updateUI();
+                }
+            }, 2000);
+        }
+
+        function registerUser() {
+            const nick = document.getElementById('nick-input').value.trim();
+            if(nick.length < 2) return alert("Ник слишком короткий!");
+            
+            user = { nick: nick, sap: 0, avatar: nick.charAt(0).toUpperCase() };
+            localStorage.setItem('spikes_user', JSON.stringify(user));
+            document.getElementById('login-modal').style.display = 'none';
             updateUI();
         }
 
         function updateUI() {
-            document.getElementById('sap-display').innerText = userData.sapphires;
-            document.getElementById('device-display').innerText = userData.device;
+            document.getElementById('display-nick').innerText = user.nick;
+            document.getElementById('display-avatar').innerText = user.avatar;
+            document.getElementById('sap-count').innerText = user.sap;
+        }
+
+        function launchLocal(file) {
+            if(user) {
+                // Сохраняем время запуска
+                user.lastLaunch = Date.now();
+                localStorage.setItem('spikes_user', JSON.stringify(user));
+            }
+            window.location.href = file;
         }
 
         function resetData() {
-            if(confirm("Сбросить все сапфиры и статистику?")) {
+            if(confirm("Удалить аккаунт и прогресс?")) {
                 localStorage.clear();
                 location.reload();
             }
         }
 
-        // --- ЗАГРУЗКА ---
-        window.onload = () => {
-            updateUI();
-            // Убираем заставку через 2.5 секунды
-            setTimeout(() => {
-                const splash = document.getElementById('splash-screen');
-                splash.style.opacity = '0';
-                setTimeout(() => splash.remove(), 1000);
-            }, 2500);
-        };
-
-        function launchGame(gameId) {
-            if(gameId === 'birdgame') {
-                userData.minutes++;
-                saveData();
-                window.location.href = "game.html";
-            }
-        }
+        window.onload = init;
     </script>
 </body>
 </html>
