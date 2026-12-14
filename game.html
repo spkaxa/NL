@@ -1,166 +1,1419 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>BIRD GAME - SPiKes Software</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap');
-        body { margin: 0; overflow: hidden; background: #000; font-family: 'Rajdhani', sans-serif; user-select: none; color: white; }
-        
-        /* 3D Background */
-        #canvas-container { position: absolute; inset: 0; z-index: 1; }
-        
-        /* UI Layer */
-        #ui { position: absolute; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; }
-        .interactive { pointer-events: auto; }
-        .hidden { display: none !important; }
-
-        /* Top Bar */
-        .top-bar { height: 60px; background: rgba(0,0,0,0.8); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; border-bottom: 1px solid #333; }
-        .currency { display: flex; gap: 20px; font-weight: bold; }
-        .curr-item { display: flex; align-items: center; gap: 5px; }
-        .icon-coin { color: gold; } .icon-crys { color: cyan; } .icon-feather { color: lime; }
-
-        /* Main Menu Layout (Grid like screenshot) */
-        #main-menu { flex: 1; display: grid; grid-template-columns: 250px 1fr 250px; padding: 40px; gap: 20px; }
-        
-        .menu-col { display: flex; flex-direction: column; gap: 15px; }
-        .menu-btn { 
-            background: rgba(20,20,20,0.8); border: 1px solid #444; padding: 20px; 
-            text-align: center; font-size: 1.2rem; font-weight: 600; cursor: pointer; 
-            transition: 0.2s; backdrop-filter: blur(5px);
-        }
-        .menu-btn:hover { background: rgba(0, 243, 255, 0.2); border-color: #00f3ff; transform: scale(1.02); }
-        
-        /* Center Column Special */
-        .center-col { align-items: center; justify-content: center; position: relative; }
-        .bird-preview { 
-            width: 200px; height: 300px; border: 2px solid #444; background: rgba(0,0,0,0.5); 
-            display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 20px;
-        }
-        .bird-emoji { font-size: 5rem; }
-        .play-btn { 
-            background: linear-gradient(45deg, #00f3ff, #0055ff); border: none; padding: 20px 60px; 
-            font-size: 2rem; font-weight: bold; color: white; cursor: pointer; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%, 0 20%);
-        }
-        .play-btn:hover { filter: brightness(1.2); }
-
-        /* Sub Menus (Shop, Hangar, etc) */
-        .sub-menu { position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 50; padding: 40px; display: flex; flex-direction: column; }
-        .sub-header { font-size: 2rem; border-bottom: 2px solid #00f3ff; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
-        .close-btn { background: red; border: none; color: white; padding: 5px 15px; cursor: pointer; }
-        
-        .grid-content { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; overflow-y: auto; }
-        .item-card { background: #111; border: 1px solid #333; padding: 15px; text-align: center; }
-        .item-card:hover { border-color: #00f3ff; }
-
-        /* Case Overlay */
-        #case-overlay { position: absolute; inset: 0; background: black; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .case-box { width: 200px; height: 200px; border: 3px solid gold; font-size: 5rem; display: flex; align-items: center; justify-content: center; animation: shake 0.5s infinite; }
-        
-        /* HUD */
-        #hud { position: absolute; bottom: 20px; left: 20px; display: none; }
-        .hud-bar { width: 200px; height: 10px; background: #333; margin-top: 5px; border-radius: 5px; }
-        .hud-fill { height: 100%; background: #00f3ff; width: 100%; }
-
-        /* Console */
-        #console { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,10,0,0.9); color: #0f0; font-family: monospace; padding: 20px; z-index: 200; display: none; }
-
-        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 50% { transform: translate(-1px, -2px) rotate(-1deg); } 100% { transform: translate(-3px, 0px) rotate(1deg); } }
-    </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIRD GAME 1 — SPiKes software</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;overflow:hidden;background:#04060c;color:#eaf6ff;font-family:'Rajdhani',sans-serif}
+#bg3d{position:fixed;inset:0;z-index:0}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,10,.55) 100%)}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(3,6,14,.82);backdrop-filter:blur(8px)}
+.panel{background:rgba(10,16,30,.85);border:1px solid #1d3350;border-radius:10px}
+h1,h2,h3,.orb{font-family:'Orbitron',sans-serif}
+.btn{background:linear-gradient(180deg,#12203a,#0b1526);border:1px solid #27476e;color:#cfe8ff;padding:14px 18px;font:600 17px 'Rajdhani';letter-spacing:.5px;cursor:pointer;border-radius:8px;transition:.15s;text-transform:uppercase}
+.btn:hover{border-color:#37e0ff;color:#fff;box-shadow:0 0 14px rgba(55,224,255,.35);transform:translateY(-1px)}
+.btn.gold{border-color:#8a6d1f;color:#ffd76a}.btn.gold:hover{box-shadow:0 0 16px rgba(255,215,106,.4)}
+.btn.red{border-color:#7a2733;color:#ff8091}.btn.red:hover{box-shadow:0 0 14px rgba(255,80,100,.4)}
+.btn.big{font:700 22px 'Orbitron';padding:18px 46px;background:linear-gradient(135deg,#0891b2,#2563eb);border:none;color:#fff;clip-path:polygon(6% 0,100% 0,100% 78%,94% 100%,0 100%,0 22%)}
+.btn.big:hover{filter:brightness(1.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+/* ===== ЗАСТАВКА ===== */
+#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+#splashTri{width:0;height:0;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:58px solid #37e0ff;filter:drop-shadow(0 0 18px #37e0ff);animation:triGlow 2.2s infinite alternate;margin-bottom:26px}
+@keyframes triGlow{from{border-bottom-color:#37e0ff;filter:drop-shadow(0 0 12px #37e0ff)}to{border-bottom-color:#ff4fd8;filter:drop-shadow(0 0 22px #ff4fd8)}}
+#splashBrand{font:900 54px 'Orbitron';letter-spacing:6px;background:linear-gradient(90deg,#37e0ff,#ff4fd8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;transition:opacity 1.2s}
+#splashTitle{font:900 84px 'Orbitron';letter-spacing:10px;color:#fff;text-shadow:0 0 40px #37e0ff,0 0 80px #ff4fd8;opacity:0;transition:opacity 1.2s;margin-top:8px}
+#splashSub{color:#7d93b8;letter-spacing:4px;margin-top:14px;font-size:15px}
+#splashHint{margin-top:46px;color:#9fb8dd;font-size:18px;animation:blink 1.6s infinite;opacity:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+/* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+#topbar{position:fixed;top:0;left:0;right:0;height:62px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:linear-gradient(180deg,rgba(4,8,18,.95),rgba(4,8,18,.75));border-bottom:1px solid #16304f;backdrop-filter:blur(10px)}
+#topbar .brand{font:700 19px 'Orbitron';color:#37e0ff;letter-spacing:2px}
+#topbar .brand small{color:#5b7699;font-size:11px;letter-spacing:1px}
+.cur{display:flex;gap:18px;align-items:center;font-weight:700;font-size:16px}
+.cur span{display:flex;gap:6px;align-items:center}
+.i-coin{color:#ffd76a}.i-crys{color:#5eead4}.i-feat{color:#a3e635}.i-up{color:#c084fc}.i-cup{color:#fbbf24}
+#tbNick{color:#9fb8dd;font-size:14px}
+/* ===== ГЛАВНОЕ МЕНЮ (по скрину) ===== */
+#menu{position:fixed;inset:62px 0 0 0;z-index:20;display:grid;grid-template-columns:270px 1fr 270px;gap:26px;padding:34px 40px}
+.mcol{display:flex;flex-direction:column;gap:16px}
+.mcol .btn{padding:22px;font-size:18px;text-align:center}
+#menuCenter{align-items:center;justify-content:flex-start;gap:12px}
+#accountBox{width:min(430px,100%);text-align:center;padding:12px;border:1px solid #27476e;border-radius:8px;background:rgba(8,14,28,.7)}
+#accountBox .t{color:#7d93b8;font-size:13px;letter-spacing:2px}
+#accountBox .c{font:700 20px 'Orbitron';color:#fbbf24}
+#birdStage{width:250px;height:300px;border:2px solid #27476e;border-radius:12px;background:radial-gradient(circle at 50% 30%,rgba(55,224,255,.12),rgba(5,10,22,.9));display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#birdStage .emo{font-size:96px;filter:drop-shadow(0 0 24px rgba(55,224,255,.5));animation:hover 3s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#birdStage .nm{font:700 18px 'Orbitron';margin-top:8px}
+#birdStage .rar{font-size:13px;letter-spacing:2px;margin-top:2px}
+#firstCase{width:min(430px,100%);text-align:center;padding:16px;border:2px solid #ffd76a;border-radius:10px;color:#ffd76a;font:700 18px 'Orbitron';cursor:pointer;animation:blink 1.4s infinite;background:rgba(60,45,5,.35)}
+#nickBox,#eloBox{width:min(430px,100%);text-align:center;padding:10px;border:1px solid #27476e;border-radius:8px;background:rgba(8,14,28,.7);font-size:16px}
+#eloBox{color:#7d93b8;font-size:14px}
+#menuRight{justify-content:flex-start}
+#menuRight .spacer{flex:1}
+/* ===== ЭКРАН ИГРЫ/ВЫБОР РЕЖИМА ===== */
+#play{align-items:center;justify-content:center}
+#playBox{width:min(1060px,94%);border:2px solid #27476e;border-radius:14px;background:rgba(6,10,22,.92);padding:30px 36px}
+#playBox h3{color:#7d93b8;letter-spacing:3px;text-align:center;font-size:15px;margin:6px 0 16px}
+.modeRow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.modeRow .btn.on{border-color:#37e0ff;background:#0a3346;color:#fff;box-shadow:0 0 14px rgba(55,224,255,.4)}
+.mapRow{display:flex;gap:34px;justify-content:center;flex-wrap:wrap}
+.mapCard{width:330px;height:300px;border:2px solid #27476e;border-radius:12px;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:.2s}
+.mapCard:hover{border-color:#37e0ff;transform:translateY(-6px);box-shadow:0 14px 34px rgba(55,224,255,.2)}
+.mapCard .bg{position:absolute;inset:0;opacity:.5}
+.mapCard .t{font:700 20px 'Orbitron';z-index:1}
+.mapCard .d{color:#b9cde8;font-size:14px;z-index:1;margin-top:10px}
+.mapCard .sz{z-index:1;margin-top:12px;font-size:12px;letter-spacing:2px;color:#5eead4;border:1px solid #1d4a44;padding:3px 10px;border-radius:20px}
+/* ===== ОБЩИЕ ПОДЭКРАНЫ ===== */
+.subHead{display:flex;justify-content:space-between;align-items:center;padding:20px 34px;border-bottom:1px solid #16304f}
+.subHead h2{font-size:24px;letter-spacing:3px;color:#37e0ff}
+.subBody{flex:1;overflow-y:auto;padding:26px 34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{border:1px solid #1d3350;border-radius:10px;background:rgba(9,15,29,.9);padding:18px;text-align:center;transition:.15s;position:relative}
+.card:hover{border-color:#37e0ff;transform:translateY(-3px)}
+.card .ic{font-size:52px}
+.card .nm{font:700 16px 'Orbitron';margin:8px 0 4px}
+.card .ds{color:#7d93b8;font-size:13px;min-height:34px}
+.card .pr{margin:10px 0;font-weight:700}
+.tag{position:absolute;top:8px;right:8px;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:12px;border:1px solid}
+.rar-common{color:#9ca3af}.rar-rare{color:#38bdf8}.rar-epic{color:#c084fc}.rar-legend{color:#fbbf24}.rar-mythic{color:#f472b6}
+/* ангар */
+#hangarWrap{display:grid;grid-template-columns:300px 1fr;gap:22px;height:100%}
+#birdList{overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.bRow{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #1d3350;border-radius:8px;cursor:pointer;background:rgba(9,15,29,.9)}
+.bRow.on{border-color:#37e0ff;background:#0a2740}
+.bRow .e{font-size:34px}.bRow .n{font-weight:700}
+#birdDetail{padding:22px;overflow-y:auto}
+.statRow{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar{height:8px;background:#122036;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#37e0ff,#2563eb);border-radius:5px}
+#skinRow{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.skin{width:86px;padding:10px;border:1px solid #1d3350;border-radius:8px;text-align:center;cursor:pointer}
+.skin.on{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.3)}
+.skin .e{font-size:34px}
+/* профиль */
+#avaRow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#avaRow .skin.on{border-color:#37e0ff}
+#profStats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+.pStat{padding:14px;text-align:center;border:1px solid #1d3350;border-radius:8px}
+.pStat b{display:block;font:700 22px 'Orbitron';color:#37e0ff}
+#rankLadder{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rk{padding:6px 12px;border:1px solid #1d3350;border-radius:16px;font-size:12px;color:#7d93b8}
+.rk.on{border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.3)}
+/* настройки */
+.setRow{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid #10203a;gap:14px}
+.setRow label{font-size:16px;font-weight:600}
+select,input[type=range]{accent-color:#37e0ff}
+select{background:#0b1526;color:#eaf6ff;border:1px solid #27476e;padding:8px;border-radius:6px;font-family:'Rajdhani'}
+.keyBtn{min-width:110px}
+.keyBtn.listen{border-color:#ffd76a;color:#ffd76a;animation:blink 1s infinite}
+/* чат/кланы/топы */
+#chatBox{height:300px;overflow-y:auto;border:1px solid #1d3350;border-radius:8px;padding:12px;background:rgba(5,9,18,.9);margin-bottom:12px;font-size:15px}
+#chatBox .m{margin:4px 0}#chatBox .u{color:#37e0ff;font-weight:700}
+#chatBox .sys{color:#fbbf24}
+.chatIn{display:flex;gap:10px}
+.chatIn input{flex:1;background:#0b1526;border:1px solid #27476e;color:#fff;padding:12px;border-radius:8px;font:16px 'Rajdhani'}
+.topRow{display:grid;grid-template-columns:50px 1fr 110px 90px;gap:10px;padding:11px 14px;border-bottom:1px solid #10203a;align-items:center}
+.topRow.me{background:#0a2740;border:1px solid #37e0ff;border-radius:8px}
+/* ===== КЕЙС ===== */
+#caseOv{position:fixed;inset:0;z-index:90;background:rgba(0,0,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#caseTitle{font:700 26px 'Orbitron';color:#ffd76a;letter-spacing:3px;margin-bottom:26px}
+#caseWin{width:min(680px,92%);height:150px;border:2px solid #ffd76a;border-radius:12px;overflow:hidden;position:relative;background:#0a0f1e}
+#caseStrip{display:flex;gap:10px;padding:15px;position:absolute;top:0;left:0;height:100%;align-items:center;transition:transform 4.2s cubic-bezier(.12,.8,.12,1)}
+.cItem{min-width:110px;height:116px;border-radius:10px;border:1px solid #27476e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;background:#0d1526}
+.cItem small{font-size:11px;color:#7d93b8}
+#casePtr{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd76a;box-shadow:0 0 14px #ffd76a;z-index:2}
+#caseRes{margin-top:26px;text-align:center}
+#caseRes .e{font-size:110px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+#caseRes .n{font:700 26px 'Orbitron'}
+/* ===== HUD ===== */
+#hud{position:fixed;inset:0;z-index:25;pointer-events:none}
+#hudTL{position:absolute;top:74px;left:22px;width:250px;display:flex;flex-direction:column;gap:8px}
+.hudBox{background:rgba(4,8,18,.72);border-left:4px solid #37e0ff;border-radius:0 10px 10px 0;padding:8px 14px;backdrop-filter:blur(6px)}
+.hudBox .l{font-size:12px;letter-spacing:2px;color:#9fb8dd}
+.hudBox .bar{height:9px;margin-top:4px}
+#hpFill{background:linear-gradient(90deg,#ef4444,#f97316)}
+#enFill{background:linear-gradient(90deg,#37e0ff,#2563eb)}
+#stFill{background:linear-gradient(90deg,#a3e635,#22c55e)}
+#hudTR{position:absolute;top:74px;right:22px;text-align:right;display:flex;flex-direction:column;gap:8px}
+#hudTR .hudBox{border-left:none;border-right:4px solid #fbbf24;border-radius:10px 0 0 10px}
+#eggHud{font:700 20px 'Orbitron';color:#fbbf24}
+#hudBC{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:12px;pointer-events:auto}
+.ab{width:64px;height:64px;border:2px solid #27476e;border-radius:12px;background:rgba(4,8,18,.8);display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;cursor:pointer}
+.ab .cd{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;font:700 18px 'Orbitron';color:#fff;border-radius:10px}
+.ab .k{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:#7d93b8}
+#hintBar{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);color:#9fb8dd;font-size:14px;background:rgba(4,8,18,.6);padding:6px 16px;border-radius:20px}
+#dmgFlash{position:fixed;inset:0;z-index:26;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,0,40,.45));opacity:0;transition:opacity .25s}
+/* ===== КОНСОЛЬ ===== */
+#console{position:fixed;left:0;right:0;bottom:0;height:240px;z-index:95;background:rgba(0,12,4,.95);border-top:2px solid #22c55e;color:#4ade80;font:14px monospace;padding:12px;display:flex;flex-direction:column}
+#conLog{flex:1;overflow-y:auto;white-space:pre-wrap}
+#conIn{background:transparent;border:none;border-top:1px solid #14532d;color:#4ade80;font:14px monospace;padding:8px;outline:none}
+/* ===== ОБУЧЕНИЕ / РЕЗУЛЬТАТ / АВТОРИЗАЦИЯ / ТОСТ ===== */
+#tut{position:fixed;inset:0;z-index:85;background:rgba(0,0,8,.8);display:flex;align-items:center;justify-content:center}
+#tutBox{width:min(560px,92%);padding:30px;text-align:center}
+#tutBox h2{color:#37e0ff;margin-bottom:14px}
+#tutText{font-size:17px;color:#cfe8ff;min-height:90px}
+#result{position:fixed;inset:0;z-index:88;background:rgba(0,0,8,.9);display:flex;align-items:center;justify-content:center}
+#resBox{width:min(520px,92%);padding:34px;text-align:center}
+#resTitle{font:900 40px 'Orbitron';margin-bottom:16px}
+#resLines{font-size:17px;color:#cfe8ff;margin-bottom:14px}
+#auth{position:fixed;inset:0;z-index:99;background:rgba(0,0,6,.96);display:flex;align-items:center;justify-content:center}
+#authBox{width:min(400px,92%);padding:32px;text-align:center}
+#authBox h2{color:#37e0ff;letter-spacing:2px;margin-bottom:8px}
+#authBox p{color:#7d93b8;font-size:14px;margin-bottom:18px}
+#authNick{width:100%;background:#0b1526;border:1px solid #27476e;color:#fff;padding:13px;border-radius:8px;font:700 18px 'Orbitron';text-align:center;margin-bottom:14px}
+#authId{color:#5b7699;font-size:12px;margin-top:12px}
+#toasts{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(8,14,28,.95);border:1px solid #37e0ff;border-radius:8px;padding:10px 22px;font-weight:600;animation:pop .3s;box-shadow:0 0 18px rgba(55,224,255,.25)}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#1d3350;border-radius:4px}
+</style>
 </head>
 <body>
+<div id="bg3d"></div>
+<div id="vignette"></div>
+<audio id="music" loop preload="auto"><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg"></audio>
 
-    <audio id="music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio>
-    <div id="canvas-container"></div>
+<!-- ЗАСТАВКА -->
+<div id="splash">
+  <div id="splashTri"></div>
+  <div id="splashBrand">SPiKes software</div>
+  <div id="splashTitle">BIRD GAME</div>
+  <div id="splashSub">SPK GAMES • NASVSEH • ТГК NASVSEH</div>
+  <div id="splashHint">[ НАЖМИ В ЛЮБОМ МЕСТЕ ]</div>
+</div>
 
-    <div id="ui">
-        <!-- TOP BAR -->
-        <div class="top-bar interactive">
-            <div style="font-weight: bold; letter-spacing: 2px;">BIRD GAME <span style="color:#666; font-size:0.8em">ALPHA</span></div>
-            <div class="currency">
-                <div class="curr-item"><span class="icon-coin">●</span> <span id="val-coins">0</span></div>
-                <div class="curr-item"><span class="icon-crys">◆</span> <span id="val-crys">0</span></div>
-                <div class="curr-item"><span class="icon-feather">🪶</span> <span id="val-feath">0</span></div>
-                <div class="curr-item" style="color: #888;">RANK: <span id="val-rank">СКОРЛУПА I</span></div>
-            </div>
-        </div>
+<!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+<div id="topbar" class="hidden">
+  <div class="brand">BIRD GAME <small>BETA 1 • SPiKes software</small></div>
+  <div class="cur">
+    <span class="i-coin">● <b id="cCoins">0</b></span>
+    <span class="i-crys">◆ <b id="cCrys">0</b></span>
+    <span class="i-feat">🪶 <b id="cFeath">0</b></span>
+    <span class="i-up">⬆ <b id="cUp">0</b></span>
+    <span class="i-cup">🏆 <b id="cCups">0</b></span>
+    <span id="tbNick"></span>
+  </div>
+</div>
 
-        <!-- MAIN MENU -->
-        <div id="main-menu" class="interactive">
-            <!-- Left Col -->
-            <div class="menu-col">
-                <div class="menu-btn" onclick="openSub('shop')">МАГАЗИН</div>
-                <div class="menu-btn" onclick="openSub('hangar')">ПТИЦЫ И СКИНЫ</div>
-                <div class="menu-btn" onclick="alert('Кланы скоро!')">КЛАНЫ</div>
-                <div class="menu-btn" onclick="alert('Топы скоро!')">ТОПЫ МИРА</div>
-            </div>
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="menu" class="hidden">
+  <div class="mcol">
+    <button class="btn" data-open="shop">Магазин</button>
+    <button class="btn" data-open="hangar">Птицы и скины</button>
+    <button class="btn" data-open="clans">Кланы</button>
+    <button class="btn" data-open="top">Топы мира</button>
+  </div>
+  <div class="mcol" id="menuCenter">
+    <div id="accountBox"><div class="t">ТВОЙ АККАУНТ</div><div class="c">🏆 <span id="mCups">0</span> • <span id="mRank">Скорлупа I</span></div></div>
+    <div id="birdStage"><div class="emo" id="mBirdEmo">❓</div><div class="nm" id="mBirdName">НЕТ ПТИЦЫ</div><div class="rar" id="mBirdRar"></div></div>
+    <div id="firstCase">📦 ОТКРОЙ СВОЮ ПЕРВУЮ ПТИЦУ!</div>
+    <div id="nickBox">НИК: <b id="mNick" style="color:#37e0ff">—</b> <span id="mTag" style="color:#fbbf24"></span></div>
+    <div id="eloBox">ЭЛО НА ПТИЦЕ: <span id="mElo">скрыто • нажми Ё</span></div>
+  </div>
+  <div class="mcol" id="menuRight">
+    <button class="btn" data-open="settings">Настройки</button>
+    <button class="btn" data-open="social">Друзья и чаты</button>
+    <button class="btn" data-open="profile">Профиль</button>
+    <div class="spacer"></div>
+    <button class="btn big" id="playBtn">ИГРАТЬ ▶</button>
+    <button class="btn red" id="exitBtn">ВЫХОД В ЛАУНЧЕР</button>
+  </div>
+</div>
 
-            <!-- Center Col -->
-            <div class="menu-col center-col">
-                <div style="margin-bottom: 10px; color: #888;">ВАШ ПИТОМЕЦ</div>
-                <div class="bird-preview">
-                    <div class="bird-emoji" id="preview-icon">❓</div>
-                    <div id="preview-name" style="margin-top: 10px; font-weight: bold;">НЕТ ПТИЦЫ</div>
-                </div>
-                <div id="first-case-container">
-                    <div class="menu-btn" style="border-color: gold; color: gold; animation: pulse 1s infinite;" onclick="openCase()">ОТКРЫТЬ ПЕРВУЮ ПТИЦУ!</div>
-                </div>
-                <div class="menu-btn" style="width: 100%; text-align: center; background: rgba(255,255,255,0.1);">
-                    НИК: <span id="menu-nick" style="color: #00f3ff;">PLAYER</span>
-                </div>
-                <button class="play-btn" onclick="startGame()">ИГРАТЬ</button>
-            </div>
+<!-- ВЫБОР РЕЖИМА И КАРТЫ -->
+<div id="play" class="screen hidden">
+  <div id="playBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button class="btn" id="playBack">← НАЗАД</button>
+      <button class="btn gold" id="outpostBtn">ФОРПОСТ</button>
+    </div>
+    <h3>ВЫБОР РЕЖИМА</h3>
+    <div class="modeRow">
+      <button class="btn mode on" data-mode="ranked">РЕЙТИНГ</button>
+      <button class="btn mode" data-mode="normal">ОБЫЧНАЯ ИГРА</button>
+      <button class="btn mode" data-mode="train">ТРЕНИРОВКА</button>
+    </div>
+    <h3>ВЫБОР КАРТЫ</h3>
+    <div class="mapRow">
+      <div class="mapCard" data-map="field">
+        <div class="bg" style="background:linear-gradient(180deg,#7ec8ff,#b8e08a 60%,#79b042)"></div>
+        <div class="t">РУССКОЕ ПОЛЕ</div>
+        <div class="d">поле, лес, речка, мини-озеро и деревья</div>
+        <div class="sz">БОЛЬШАЯ КАРТА • 400×400</div>
+      </div>
+      <div class="mapCard" data-map="forest">
+        <div class="bg" style="background:linear-gradient(180deg,#3b6ea5,#1d4a3a 60%,#0e2a22)"></div>
+        <div class="t">ФИНСКИЕ ЛЕСА</div>
+        <div class="d">леса, озёра и речка</div>
+        <div class="sz">МАЛЕНЬКАЯ КАРТА • 200×200</div>
+      </div>
+    </div>
+  </div>
+</div>
 
-            <!-- Right Col -->
-            <div class="menu-col">
-                <div class="menu-btn" onclick="openSub('settings')">НАСТРОЙКИ</div>
-                <div class="menu-btn" onclick="alert('Друзья скоро!')">ДРУЗЬЯ И ЧАТЫ</div>
-                <div style="flex:1"></div>
-                <div class="menu-btn" style="border-color: #ff4444; color: #ff4444;" onclick="window.location.href='index.html'">ВЫХОД</div>
-            </div>
-        </div>
+<!-- МАГАЗИН -->
+<div id="shop" class="screen hidden">
+  <div class="subHead"><h2>МАГАЗИН</h2><button class="btn red" data-close="shop">✕</button></div>
+  <div class="subBody">
+    <div class="panel" style="padding:14px 18px;margin-bottom:18px;border-color:#8a6d1f">
+      <b style="color:#ffd76a">🔥 АКЦИЯ НЕДЕЛИ:</b> ящик «Пернатый» −30% • скин «Золотой голубь» в подарок при покупке кристаллов
+    </div>
+    <div class="grid" id="shopGrid"></div>
+  </div>
+</div>
 
-        <!-- SUB MENUS -->
-        <div id="sub-shop" class="sub-menu interactive hidden">
-            <div class="sub-header">МАГАЗИН <button class="close-btn" onclick="closeSub('shop')">X</button></div>
-            <div class="grid-content">
-                <div class="item-card">
-                    <div style="font-size: 2rem;">📦</div>
-                    <div>ЯЩИК "УДАЧА"</div>
-                    <div style="color: gold; margin: 10px 0;">500 МОНЕТ</div>
-                    <button class="menu-btn" style="padding: 10px;" onclick="buyCase()">КУПИТЬ</button>
-                </div>
-                <div class="item-card">
-                    <div style="font-size: 2rem;">🦅</div>
-                    <div>ОРЕЛ (LEGENDARY)</div>
-                    <div style="color: cyan; margin: 10px 0;">1000 КРИСТАЛЛОВ</div>
-                    <button class="menu-btn" style="padding: 10px; opacity: 0.5;" disabled>НЕДОСТУПНО</button>
-                </div>
-            </div>
-        </div>
+<!-- АНГАР -->
+<div id="hangar" class="screen hidden">
+  <div class="subHead"><h2>ПТИЦЫ И СКИНЫ</h2><button class="btn red" data-close="hangar">✕</button></div>
+  <div class="subBody"><div id="hangarWrap">
+    <div id="birdList"></div>
+    <div id="birdDetail" class="panel"></div>
+  </div></div>
+</div>
 
-        <div id="sub-hangar" class="sub-menu interactive hidden">
-            <div class="sub-header">АНГАР <button class="close-btn" onclick="closeSub('hangar')">X</button></div>
-            <div class="grid-content" id="hangar-list">
-                <!-- JS fills this -->
-            </div>
-        </div>
+<!-- ПРОФИЛЬ -->
+<div id="profile" class="screen hidden">
+  <div class="subHead"><h2>ПРОФИЛЬ</h2><button class="btn red" data-close="profile">✕</button></div>
+  <div class="subBody">
+    <div class="panel" style="padding:20px">
+      <h3 style="color:#7d93b8;font-size:13px;letter-spacing:2px">АВАТАР (ЛЮБОЙ ПТЕНЕЦ)</h3>
+      <div id="avaRow"></div>
+      <div id="profStats"></div>
+      <h3 style="color:#7d93b8;font-size:13px;letter-spacing:2px">РАНГИ</h3>
+      <div id="rankLadder"></div>
+    </div>
+  </div>
+</div>
 
-        <div id="sub-settings" class="sub-menu interactive hidden">
-            <div class="sub-header">НАСТРОЙКИ <button class="close-btn" onclick="closeSub('settings')">X</button></div>
-            <div class="menu-btn" onclick="alert('Графика: Ультра (всегда)')">ГРАФИКА: ULTRA</div>
-            <div class="menu-btn" onclick="alert('Звук включен')">ЗВУК: 100%</div>
-            <div class="menu-btn" onclick="alert('Управление: WASD - Летать, Пробел - Вверх, Ё - Консоль')">УПРАВЛЕНИЕ</div>
-        </div>
+<!-- НАСТРОЙКИ -->
+<div id="settings" class="screen hidden">
+  <div class="subHead"><h2>НАСТРОЙКИ</h2><button class="btn red" data-close="settings">✕</button></div>
+  <div class="subBody"><div class="panel" style="padding:20px" id="setBody"></div></div>
+</div>
 
-        <!-- CASE OVERLAY -->
-        <div id="case-overlay" class="interactive hidden">
-            <h2 style="font-size: 3rem; margin-bottom: 30px;">ВЫ ПАЛУЧИЛИ:</h2>
-            <div class="case-box" id="case-anim">?</div>
-            <div id="case-result" style="display:none; text-align: center;">
-                <div style="font-size: 8rem;" id="res-icon">🐦</div>
-                <div style="font-size: 2rem; font-weight: bold;" id="res-name">ГОЛУБЬ</div>
-                <div style="font-size: 1.5rem; color: #aaa;" id="res-rarity">COMMON</div>
-                <button class="menu-btn" style="margin-top: 30px; border-color: lime;" onclick
+<!-- ДРУЗЬЯ И ЧАТЫ -->
+<div id="social" class="screen hidden">
+  <div class="subHead"><h2>ДРУЗЬЯ И ЧАТЫ</h2><button class="btn red" data-close="social">✕</button></div>
+  <div class="subBody">
+    <div class="modeRow" style="justify-content:flex-start">
+      <button class="btn on" id="tabChat">ОБЩИЙ ЧАТ</button>
+      <button class="btn" id="tabFriends">ДРУЗЬЯ</button>
+    </div>
+    <div id="chatWrap">
+      <div id="chatBox"></div>
+      <div class="chatIn"><input id="chatIn" maxlength="120" placeholder="сообщение в общий чат..."><button class="btn" id="chatSend">➤</button></div>
+    </div>
+    <div id="friendsWrap" class="hidden"><div class="grid" id="friendsList"></div></div>
+  </div>
+</div>
+
+<!-- КЛАНЫ -->
+<div id="clans" class="screen hidden">
+  <div class="subHead"><h2>КЛАНЫ</h2><button class="btn red" data-close="clans">✕</button></div>
+  <div class="subBody"><div class="grid" id="clanList"></div></div>
+</div>
+
+<!-- ТОПЫ -->
+<div id="top" class="screen hidden">
+  <div class="subHead"><h2>ТОПЫ МИРА</h2><button class="btn red" data-close="top">✕</button></div>
+  <div class="subBody"><div class="panel" id="topList" style="padding:10px"></div></div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseOv" class="hidden">
+  <div id="caseTitle">ОТКРЫТИЕ ЯЩИКА</div>
+  <div id="caseWin"><div id="casePtr"></div><div id="caseStrip"></div></div>
+  <div id="caseRes" class="hidden"></div>
+  <button class="btn big hidden" id="caseTake" style="margin-top:22px">ЗАБРАТЬ</button>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hudTL">
+    <div class="hudBox"><div class="l">HP</div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
+    <div class="hudBox"><div class="l">ЭНЕРГИЯ</div><div class="bar"><i id="enFill" style="width:100%"></i></div></div>
+    <div class="hudBox"><div class="l">ВЫНОСЛИВОСТЬ</div><div class="bar"><i id="stFill" style="width:100%"></i></div></div>
+  </div>
+  <div id="hudTR">
+    <div class="hudBox"><div class="l">ЯЙЦА</div><div id="eggHud">🥚 0 / 3</div></div>
+    <div class="hudBox"><div class="l">СЧЁТ</div><div id="scoreHud" style="font:700 18px 'Orbitron';color:#37e0ff">0</div></div>
+    <div class="hudBox"><div class="l">ВРЕМЯ</div><div id="timeHud" style="font:700 18px 'Orbitron'">3:00</div></div>
+  </div>
+  <div id="hintBar">WASD — полёт • SPACE — вверх • SHIFT — ускорение • LKM — удар • E — способность • Q — вторая</div>
+  <div id="hudBC">
+    <div class="ab" id="ab1">⚡<div class="cd hidden"></div><div class="k">E</div></div>
+    <div class="ab" id="ab2">🌀<div class="cd hidden"></div><div class="k">Q</div></div>
+  </div>
+</div>
+<div id="dmgFlash"></div>
+
+<!-- КОНСОЛЬ -->
+<div id="console" class="hidden">
+  <div id="conLog"></div>
+  <input id="conIn" placeholder="команда... (help)">
+</div>
+
+<!-- ОБУЧЕНИЕ -->
+<div id="tut" class="hidden"><div id="tutBox" class="panel">
+  <h2 id="tutTitle">ОБУЧЕНИЕ</h2><div id="tutText"></div>
+  <button class="btn big" id="tutNext" style="margin-top:18px">ДАЛЕЕ ▶</button>
+</div></div>
+
+<!-- РЕЗУЛЬТАТ -->
+<div id="result" class="hidden"><div id="resBox" class="panel">
+  <div id="resTitle">ПОБЕДА</div><div id="resLines"></div>
+  <button class="btn big" id="resOk">В МЕНЮ</button>
+</div></div>
+
+<!-- АВТОРИЗАЦИЯ -->
+<div id="auth" class="hidden"><div id="authBox" class="panel">
+  <h2>SPiKes ACCOUNT</h2><p>регистрация / вход • аккаунт хранится локально и в Firebase (если включён)</p>
+  <input id="authNick" maxlength="14" placeholder="НИКНЕЙМ">
+  <button class="btn big" id="authGo" style="width:100%">ВОЙТИ / СОЗДАТЬ</button>
+  <div id="authId"></div>
+</div></div>
+
+<div id="toasts"></div>
+<script>
+/* ==================== ЧАСТЬ 2: ДАННЫЕ • ЭКОНОМИКА • АККАУНТ ==================== */
+'use strict';
+const VERSION='beta 1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':''+Math.floor(n);
+function toast(msg,color){const t=document.createElement('div');t.className='toast';if(color)t.style.borderColor=color;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity=0;setTimeout(()=>t.remove(),420)},2600);}
+function weighted(table){let tot=0;for(const e of table)tot+=e[1];let r=Math.random()*tot;for(const e of table){r-=e[1];if(r<=0)return e[0];}return table[table.length-1][0];}
+
+/* ---------- РЕДКОСТИ ---------- */
+const RARITY={
+ common:{name:'ОБЫЧНЫЙ',cls:'rar-common',color:'#9ca3af'},
+ rare:{name:'РЕДКИЙ',cls:'rar-rare',color:'#38bdf8'},
+ epic:{name:'ЭПИЧЕСКИЙ',cls:'rar-epic',color:'#c084fc'},
+ legend:{name:'ЛЕГЕНДАРНЫЙ',cls:'rar-legend',color:'#fbbf24'},
+ mythic:{name:'МИФИЧЕСКИЙ',cls:'rar-mythic',color:'#f472b6'}
+};
+
+/* ---------- ПТИЦЫ: 7 ХАРАКТЕРИСТИК + 2 СПОСОБКИ + СКИНЫ ---------- */
+const BIRDS={
+ pigeon:{name:'ГОЛУБЬ',emo:'🐦',rar:'common',desc:'Городской выживальщик. Лечится почтой и рвёт когти по переулкам.',
+  st:{dmg:4,speed:5,size:5,weight:5,def:5,hp:6,stam:6},
+  ab:[{name:'Голубиная почта',icon:'💌',cd:12,type:'heal',power:.25},
+      {name:'Городской рывок',icon:'💨',cd:8,type:'dash',power:2.2,dur:1.2}],
+  skins:[{id:'city',name:'Сизый',cost:null,body:0x8f9aa8,wing:0x6b7684,acc:0x39d0ff},
+         {id:'gold',name:'Золотой голубь',cost:{c:'coins',v:1500},body:0xffd76a,wing:0xe0a83c,acc:0xfff2b0},
+         {id:'post',name:'Почтовый',cost:{c:'feath',v:40},body:0xf5f7fa,wing:0x9aa8b8,acc:0xff5d5d}]},
+ sparrow:{name:'ВОРОБЕЙ',emo:'🐤',rar:'common',desc:'Мелкий, злой, быстрый. Дразнит стаю и уходит от любого удара.',
+  st:{dmg:3,speed:7,size:2,weight:2,def:3,hp:4,stam:7},
+  ab:[{name:'Чирик-дразнилка',icon:'📢',cd:10,type:'stun',power:1.6,dur:1.6},
+      {name:'Шустрый рывок',icon:'💨',cd:7,type:'dash',power:2.4,dur:1}],
+  skins:[{id:'brown',name:'Деревенский',cost:null,body:0x9a7b4f,wing:0x6e5636,acc:0xffe08a},
+         {id:'urban',name:'Городской воробей',cost:{c:'coins',v:900},body:0x7d8894,wing:0x545e69,acc:0x37e0ff},
+         {id:'snow',name:'Снежный',cost:{c:'feath',v:30},body:0xeef4fa,wing:0xc9d6e2,acc:0x9ad1ff}]},
+ bullfinch:{name:'СНЕГИРЬ',emo:'🔴',rar:'rare',desc:'Красная грудка, холодный нрав. Морозит врагов и держит удар.',
+  st:{dmg:4,speed:6,size:3,weight:3,def:4,hp:5,stam:6},
+  ab:[{name:'Морозный пух',icon:'❄️',cd:11,type:'slow',power:.5,dur:3},
+      {name:'Красная грудка',icon:'🛡️',cd:14,type:'shield',power:.5,dur:3}],
+  skins:[{id:'red',name:'Классический',cost:null,body:0x8d99a6,wing:0x5b6672,acc:0xe23b3b},
+         {id:'winter',name:'Зимний',cost:{c:'coins',v:1100},body:0xdfe9f2,wing:0xaebfcc,acc:0xff6b6b},
+         {id:'berry',name:'Рябиновый',cost:{c:'feath',v:35},body:0x7a4a52,wing:0x54333c,acc:0xff3355}]},
+ crow:{name:'ВОРОН',emo:'🐦‍⬛',rar:'rare',desc:'Умный вор. Притягивает чужие яйца и растворяется в тени.',
+  st:{dmg:6,speed:6,size:6,weight:6,def:6,hp:7,stam:5},
+  ab:[{name:'Кар-кража',icon:'🧲',cd:13,type:'magnet',power:26},
+      {name:'Тень',icon:'🌫️',cd:16,type:'invis',power:0,dur:3}],
+  skins:[{id:'black',name:'Чёрный',cost:null,body:0x23272e,wing:0x14171c,acc:0x8b5cf6},
+         {id:'white',name:'Белая ворона',cost:{c:'crys',v:60},body:0xf2f5f8,wing:0xd4dbe2,acc:0xff4fd8},
+         {id:'night',name:'Ворон ночи',cost:{c:'feath',v:50},body:0x1a1030,wing:0x0d0820,acc:0x37e0ff}]},
+ hummingbird:{name:'КОЛИБРИ',emo:'🌺',rar:'epic',desc:'Самая быстрая птица мира. Живёт на нектаре и уклонениях.',
+  st:{dmg:5,speed:10,size:1,weight:1,def:2,hp:3,stam:9},
+  ab:[{name:'Нектарный рывок',icon:'⚡',cd:6,type:'dash',power:3,dur:1.1},
+      {name:'Вибра-уклонение',icon:'🌀',cd:10,type:'shield',power:.65,dur:2}],
+  skins:[{id:'emerald',name:'Изумрудный',cost:null,body:0x2dd4a7,wing:0x14b8a6,acc:0xff4fd8},
+         {id:'ruby',name:'Рубиновый',cost:{c:'coins',v:1600},body:0xe23b5a,wing:0xb01e3f,acc:0xffd76a},
+         {id:'neon',name:'Неоновый',cost:{c:'crys',v:45},body:0x37e0ff,wing:0x2563eb,acc:0xa3e635}]},
+ eagle:{name:'ОРЕЛ',emo:'🦅',rar:'legend',desc:'Хищник неба. Пике беркута ломает строй любой стаи.',
+  st:{dmg:9,speed:8,size:8,weight:8,def:7,hp:8,stam:6},
+  ab:[{name:'Пике беркута',icon:'🗡️',cd:12,type:'dive',power:34},
+      {name:'Взгляд хищника',icon:'👁️',cd:14,type:'stun',power:2,dur:2}],
+  skins:[{id:'golden',name:'Беркут',cost:null,body:0x8a5a2b,wing:0x5e3d1c,acc:0xffd76a},
+         {id:'bald',name:'Белоголовый',cost:{c:'crys',v:90},body:0x4a3524,wing:0x2e2015,acc:0xf5f7fa},
+         {id:'storm',name:'Грозовой',cost:{c:'feath',v:80},body:0x3b4a63,wing:0x232f42,acc:0x37e0ff}]},
+ phoenix:{name:'ФЕНИКС',emo:'🔥',rar:'mythic',desc:'Сгорает и возрождается. Огненное перо выжигает гнездо врага.',
+  st:{dmg:10,speed:9,size:7,weight:6,def:6,hp:9,stam:8},
+  ab:[{name:'Огненное перо',icon:'🔥',cd:13,type:'burn',power:30},
+      {name:'Возрождение',icon:'🌅',cd:45,type:'heal',power:1}],
+  skins:[{id:'flame',name:'Пламенный',cost:null,body:0xff6a2a,wing:0xe23b1f,acc:0xffd76a},
+         {id:'ash',name:'Пепельный',cost:{c:'crys',v:120},body:0x6b7280,wing:0x374151,acc:0xff8c42},
+         {id:'sun',name:'Солнечный',cost:{c:'feath',v:120},body:0xffd76a,wing:0xff9d2e,acc:0xfff7cf}]}
+};
+const BIRD_KEYS=Object.keys(BIRDS);
+
+/* ---------- ПАССИВКИ (падают из ящиков) ---------- */
+const PASSIVES={
+ shell:{name:'Толстая скорлупа',icon:'🥚',desc:'+10% макс. HP',hp:1.1},
+ down:{name:'Лёгкий пух',icon:'🪶',desc:'+8% скорость',spd:1.08},
+ beak:{name:'Острый клюв',icon:'🗡️',desc:'+8% урон',dmg:1.08},
+ wind:{name:'Второе дыхание',icon:'🌬️',desc:'+15% выносливость',stam:1.15}
+};
+
+/* ---------- РАНГИ И КУБКИ ---------- */
+const TIERS=['Скорлупа','Птенец','Слеток','Ветеран','Вожак стаи'];
+const ROM=['I','II','III','IV','V'];
+const RANKS=[];
+TIERS.forEach((t,ti)=>ROM.forEach((r,ri2)=>RANKS.push({name:t+' '+r,cups:ti*500+ri2*100})));
+RANKS.push({name:'Король птиц',cups:2500});
+function rankIndex(cups){let i=0;for(let k=0;k<RANKS.length;k++)if(cups>=RANKS[k].cups)i=k;return i;}
+function rankName(cups){return RANKS[rankIndex(cups)].name;}
+function eloDelta(win,cups){const i=rankIndex(cups);return win?Math.round(clamp(28-i*.8,8,28)):-Math.round(18+i*.7);}
+function cupDelta(win,cups){const i=rankIndex(cups);return win?Math.max(12,30-Math.floor(i/5)*3):-Math.min(34,20+Math.floor(i/5)*2);}
+
+/* ---------- ТАБЛИЦЫ ЯЩИКОВ ---------- */
+const CASE_TABLES={
+ luck:[['pigeon',50],['sparrow',25],['bullfinch',10],['crow',10],['hummingbird',5]],
+ sky:[['pigeon',18],['sparrow',24],['bullfinch',20],['crow',16],['hummingbird',14],['eagle',6],['phoenix',2]],
+ flame:[['hummingbird',70],['eagle',22],['phoenix',8]]
+};
+function rollBonus(){
+ if(Math.random()>.38)return null;
+ const r=Math.random();
+ if(r<.3)return{kind:'coins',v:ri(100,300)};
+ if(r<.5)return{kind:'crys',v:ri(5,15)};
+ if(r<.68)return{kind:'feath',v:ri(3,8)};
+ if(r<.82)return{kind:'up',v:ri(1,2)};
+ if(r<.92){const un=Object.keys(PASSIVES).filter(k=>!S.passives.includes(k));return un.length?{kind:'passive',v:pick(un)}:{kind:'coins',v:200};}
+ const un=[];BIRD_KEYS.forEach(b=>BIRDS[b].skins.forEach(s=>{if(s.cost&&!(S.birds[b]&&S.birds[b].skins.includes(s.id)))un.push({b,s});}));
+ return un.length?{kind:'skin',v:pick(un)}:{kind:'feath',v:5};
+}
+
+/* ---------- МАГАЗИН ---------- */
+const SHOP=[
+ {id:'daily',kind:'box',table:'luck',name:'ЕЖЕДНЕВНЫЙ ЯЩИК',ic:'🎁',ds:'бесплатно раз в сутки',price:null},
+ {id:'luck',kind:'box',table:'luck',name:'ЯЩИК «УДАЧА»',ic:'📦',ds:'голубь 50% • воробей 25% • снегирь 10% • ворон 10% • колибри 5%',price:{c:'coins',v:500}},
+ {id:'sky',kind:'box',table:'sky',name:'ЯЩИК «НЕБЕСНЫЙ»',ic:'🌌',ds:'шанс на орла 6% и феникса 2%',price:{c:'crys',v:80}},
+ {id:'flame',kind:'box',table:'flame',name:'ЯЩИК «ПЛАМЕННЫЙ»',ic:'🔥',ds:'гарантирован эпик+ • колибри 70% • орел 22% • феникс 8%',price:{c:'feath',v:250},promo:.7},
+ {id:'crys20',kind:'pack',name:'20 КРИСТАЛЛОВ',ic:'◆',ds:'+ скин «Золотой голубь» в подарок по акции',price:{c:'coins',v:600},give:{crys:20,giftSkin:['pigeon','gold']}},
+ {id:'crys60',kind:'pack',name:'60 КРИСТАЛЛОВ',ic:'💠',ds:'выгодный набор',price:{c:'coins',v:1600},give:{crys:60}},
+ {id:'feath10',kind:'pack',name:'10 ПЕРЬЕВ',ic:'🪶',ds:'для редких скинов и ящиков',price:{c:'crys',v:40},give:{feath:10}},
+ {id:'up5',kind:'pack',name:'5 ОЧКОВ УЛУЧШЕНИЯ',ic:'⬆',ds:'прокачка птиц в ангаре',price:{c:'coins',v:400},give:{up:5}},
+ {id:'sk_white',kind:'skin',b:'crow',s:'white',name:'СКИН «БЕЛАЯ ВОРОНА»',ic:'🕊️',ds:'легендарный окрас ворона',price:{c:'crys',v:60}},
+ {id:'sk_neon',kind:'skin',b:'hummingbird',s:'neon',name:'СКИН «НЕОНОВЫЙ»',ic:'🌺',ds:'кислотный колибри',price:{c:'crys',v:45}},
+ {id:'sk_gold',kind:'skin',b:'pigeon',s:'gold',name:'СКИН «ЗОЛОТОЙ ГОЛУБЬ»',ic:'🐦',ds:'городская легенда',price:{c:'coins',v:1500}}
+];
+const CUR_NAME={coins:'монет',crys:'кристаллов',feath:'перьев',up:'очков'};
+const CUR_ICON={coins:'●',crys:'◆',feath:'🪶',up:'⬆'};
+function priceOf(item){if(!item.price)return null;let v=item.price.v;if(item.promo)v=Math.round(v*item.promo);return{c:item.price.c,v};}
+function canAfford(p){return p?S[p.c]>=p.v:true;}
+function pay(p){if(p)S[p.c]-=p.v;}
+
+/* ---------- ХАРАКТЕРИСТИКИ С УЧЁТОМ ПРОКАЧКИ И ПАССИВОК ---------- */
+function calcStats(key){
+ const b=BIRDS[key].st, own=S.birds[key]||{lvl:1}, m=1+.02*(own.lvl-1);
+ let hp=1,sp=1,dm=1,st=1;
+ S.passives.forEach(p=>{const P=PASSIVES[p];if(!P)return;hp*=P.hp||1;sp*=P.spd||1;dm*=P.dmg||1;st*=P.stam||1;});
+ return{
+  maxHp:Math.round((60+b.hp*14)*m*hp),
+  speed:(14+b.speed*2.2)*m*sp,
+  dmg:(6+b.dmg*2.4)*m*dm,
+  def:clamp(b.def*.045,0,.5),
+  size:.8+b.size*.12,
+  weight:b.weight,
+  stamMax:Math.round((100+b.stam*10)*m*st),
+  turn:2.6-b.weight*.12
+ };
+}
+function upgradeCost(lvl){return 2+lvl;}
+
+/* ---------- АККАУНТ / СОХРАНЕНИЕ ---------- */
+const SAVE_KEY='bg1_save_v1';
+let S=null;
+function defaultSave(nick){
+ return{
+  id:'SPK-'+Date.now().toString(36).toUpperCase()+'-'+ri(100,999),
+  nick:nick||'PLAYER',tag:'player',created:Date.now(),
+  cups:0,elo:1000,coins:300,crys:20,feath:0,up:3,
+  birds:{},selected:null,passives:[],
+  stats:{wins:0,losses:0,eggs:0,ko:0,matches:0},
+  avatar:'🐦',friends:['SkyWing','nasvseh_fan','Klyva'],clan:null,
+  settings:{gfx:'high',music:.5,sfx:.8,sens:1,shake:true},
+  keys:{fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',up:'Space',boost:'ShiftLeft',ab1:'KeyE',ab2:'KeyQ',console:'Backquote'},
+  tutorialDone:false,firstCaseDone:false,dailyDate:null,playMin:0
+ };
+}
+function save(){if(!S)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const r=localStorage.getItem(SAVE_KEY);if(r)return Object.assign(defaultSave(),JSON.parse(r));}catch(e){}return null;}
+function ownBird(key){if(!S.birds[key])S.birds[key]={lvl:1,skins:[BIRDS[key].skins[0].id],skin:BIRDS[key].skins[0].id};return S.birds[key];}
+function skinOf(key){const o=S.birds[key];const sk=o?BIRDS[key].skins.find(s=>s.id===o.skin):null;return sk||BIRDS[key].skins[0];}
+function launcherSync(addMin){try{const u=JSON.parse(localStorage.getItem('spk_u'));if(u){u.min=(u.min||0)+addMin;localStorage.setItem('spk_u',JSON.stringify(u));}}catch(e){}}
+function addCur(c,v){S[c]+=v;save();refreshTop();}
+function refreshTop(){
+ if(!S)return;
+ $('#cCoins').textContent=fmt(S.coins);$('#cCrys').textContent=fmt(S.crys);
+ $('#cFeath').textContent=fmt(S.feath);$('#cUp').textContent=fmt(S.up);
+ $('#cCups').textContent=S.cups;$('#tbNick').textContent=S.nick+' • '+S.id;
+ $('#mCups').textContent=S.cups;$('#mRank').textContent=rankName(S.cups);
+ $('#mNick').textContent=S.nick;
+ $('#mTag').textContent=S.tag==='player'?'':'['+S.tag.toUpperCase()+']';
+ const k=S.selected;
+ if(k){$('#mBirdEmo').textContent=BIRDS[k].emo;$('#mBirdName').textContent=BIRDS[k].name;
+  const r=RARITY[BIRDS[k].rar];$('#mBirdRar').textContent=r.name;$('#mBirdRar').className='rar '+r.cls;
+  $('#mElo').textContent='скрыто • нажми Ё';}
+ else{$('#mBirdEmo').textContent='❓';$('#mBirdName').textContent='НЕТ ПТИЦЫ';$('#mBirdRar').textContent='';}
+ $('#firstCase').classList.toggle('hidden',S.firstCaseDone);
+}/* ==================== ЧАСТЬ 3: ЛОГИКА ЭКРАНОВ ==================== */
+/* ---------- ЗВУК (WebAudio-синт) ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+const SFX_MAP={click:[520,.06,'square'],open:[300,.12,'sine'],close:[220,.12,'sine'],buy:[700,.15,'triangle'],err:[140,.25,'sawtooth'],
+ win:[880,.4,'triangle'],lose:[120,.5,'sawtooth'],hit:[200,.08,'square'],egg:[980,.18,'sine'],case:[440,.5,'triangle'],rank:[1200,.6,'triangle'],ui:[660,.05,'square']};
+function sfx(t){if(!S||S.settings.sfx<=0)return;const a=ac();if(!a)return;const m=SFX_MAP[t]||SFX_MAP.ui;
+ const o=a.createOscillator(),g=a.createGain();o.type=m[2];o.frequency.value=m[0]*(0.95+Math.random()*.1);
+ o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12*S.settings.sfx,a.currentTime);
+ g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+m[1]);o.stop(a.currentTime+m[1]);}
+
+/* ---------- ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ---------- */
+const SCREENS=['shop','hangar','profile','settings','social','clans','top','play'];
+function openScr(id){SCREENS.forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#menu').classList.add('hidden');sfx('open');
+ if(id==='shop')renderShop();if(id==='hangar')renderHangar();if(id==='profile')renderProfile();
+ if(id==='settings')renderSettings();if(id==='social')renderSocial();if(id==='clans')renderClans();if(id==='top')renderTop();}
+function closeScr(id){$('#'+id).classList.add('hidden');$('#menu').classList.remove('hidden');sfx('close');}
+$$('[data-open]').forEach(b=>b.onclick=()=>openScr(b.dataset.open));
+$$('[data-close]').forEach(b=>b.onclick=()=>closeScr(b.dataset.close));
+$('#exitBtn').onclick=()=>{launcherSync(sessionMin());save();location.href='index.html';};
+let BOOT_T=Date.now();
+function sessionMin(){return Math.max(0,Math.round((Date.now()-BOOT_T)/60000));}
+
+/* ---------- ЗАСТАВКА / ВХОД ---------- */
+window.addEventListener('load',()=>{
+ setTimeout(()=>{$('#splashBrand').style.opacity=1;},400);
+ setTimeout(()=>{$('#splashBrand').style.opacity=0;$('#splashTitle').style.opacity=1;$('#splashSub').style.opacity=1;},2000);
+ setTimeout(()=>{$('#splashHint').style.opacity=1;},3200);
+ $('#splash').onclick=()=>{
+  if(Date.now()-BOOT_T<1200)return;
+  ac();const m=$('#music');m.volume=S?S.settings.music:.5;m.play().catch(()=>{});
+  $('#splash').style.opacity=0;setTimeout(()=>$('#splash').classList.add('hidden'),1000);
+  S=loadSave();
+  if(!S){$('#auth').classList.remove('hidden');$('#authId').textContent='';}
+  else enterMenu();
+ };
+});
+$('#authGo').onclick=()=>{
+ const n=$('#authNick').value.trim();
+ if(n.length<2){toast('Ник минимум 2 символа','#ff8091');sfx('err');return;}
+ S=defaultSave(n);save();
+ $('#auth').classList.add('hidden');
+ toast('Аккаунт создан! ID: '+S.id,'#37e0ff');
+ enterMenu();
+};
+function enterMenu(){
+ $('#topbar').classList.remove('hidden');$('#menu').classList.remove('hidden');
+ refreshTop();applySettings();sfx('win');
+ if(!S.firstCaseDone)toast('Тебя ждёт первый ящик!','#ffd76a');
+}
+
+/* ---------- МАГАЗИН ---------- */
+function renderShop(){
+ const g=$('#shopGrid');g.innerHTML='';
+ SHOP.forEach(it=>{
+  const p=priceOf(it);
+  let ds=it.ds,tag='';
+  if(it.id==='daily'){const done=S.dailyDate===today();ds=done?'уже открыт сегодня':'бесплатно раз в сутки';tag=done?'':'';}
+  if(it.promo)tag='АКЦИЯ −'+Math.round((1-it.promo)*100)+'%';
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=(tag?'<span class="tag" style="color:#ffd76a;border-color:#8a6d1f">'+tag+'</span>':'')+
+   '<div class="ic">'+it.ic+'</div><div class="nm">'+it.name+'</div><div class="ds">'+ds+'</div>'+
+   '<div class="pr" style="color:'+(p?(canAfford(p)?'#ffd76a':'#ff8091'):'#a3e635')+'">'+
+   (p?(it.promo?'<s style="color:#5b7699">'+it.price.v+'</s> ':'')+p.v+' '+CUR_NAME[p.c]:'БЕСПЛАТНО')+'</div>'+
+   '<button class="btn" style="width:100%">КУПИТЬ</button>';
+  d.querySelector('button').onclick=()=>buyItem(it);
+  g.appendChild(d);
+ });
+}
+function today(){return new Date().toISOString().slice(0,10);}
+function buyItem(it){
+ const p=priceOf(it);
+ if(it.id==='daily'){if(S.dailyDate===today()){toast('Уже открыт сегодня!','#ff8091');sfx('err');return;}}
+ else if(!canAfford(p)){toast('Не хватает: '+p.v+' '+CUR_NAME[p.c],'#ff8091');sfx('err');return;}
+ if(it.kind==='skin'){
+  if(!S.birds[it.b]){toast('Сначала получи птицу '+BIRDS[it.b].name+'!','#ff8091');sfx('err');return;}
+  if(S.birds[it.b].skins.includes(it.s)){toast('Скин уже есть','#ff8091');sfx('err');return;}
+  pay(p);S.birds[it.b].skins.push(it.s);sfx('buy');toast('Скин куплен: '+it.name,'#a3e635');
+ }else if(it.kind==='pack'){
+  pay(p);Object.keys(it.give).forEach(k=>{if(k==='giftSkin'){const[b,s]=it.give[k];ownBird(b);if(!S.birds[b].skins.includes(s))S.birds[b].skins.push(s);toast('Подарок: скин '+s,'#ffd76a');}else S[k]+=it.give[k];});
+  sfx('buy');toast('Покупка успешна!','#a3e635');
+ }else{
+  if(it.id==='daily')S.dailyDate=today();else pay(p);
+  sfx('case');openCaseUI(it.table);
+ }
+ save();refreshTop();renderShop();
+}
+
+/* ---------- КЕЙС-РУЛЕТКА ---------- */
+let pendingCase=null;
+const COMP={common:150,rare:300,epic:700,legend:1500,mythic:3000};
+function openCaseUI(table){
+ const win=weighted(CASE_TABLES[table]);
+ const bonus=rollBonus();
+ const strip=$('#caseStrip');strip.style.transition='none';strip.style.transform='translateX(0)';strip.innerHTML='';
+ const seq=[];for(let i=0;i<46;i++)seq.push(i===40?win:weighted(CASE_TABLES[table]));
+ seq.forEach(k=>{const b=BIRDS[k];const el=document.createElement('div');el.className='cItem';
+  el.innerHTML=b.emo+'<small style="color:'+RARITY[b.rar].color+'">'+b.name+'</small>';strip.appendChild(el);});
+ $('#caseRes').classList.add('hidden');$('#caseTake').classList.add('hidden');
+ $('#caseOv').classList.remove('hidden');
+ sfx('case');
+ requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+  const w=$('#caseWin').clientWidth;
+  const off=-(40*120+55-w/2)+rnd(-38,38);
+  strip.style.transition='transform 4.2s cubic-bezier(.12,.8,.12,1)';
+  strip.style.transform='translateX('+off+'px)';
+ });});
+ setTimeout(()=>{
+  const b=BIRDS[win];const r=RARITY[b.rar];
+  pendingCase={bird:win,bonus};
+  let bonusTxt='';
+  if(bonus){const names={coins:'монеты',crys:'кристаллы',feath:'перья',up:'очки улучшения',passive:'пассивка',skin:'скин'};
+   bonusTxt='<div style="color:#a3e635;margin-top:6px">БОНУС: '+names[bonus.kind]+' ×'+(bonus.kind==='passive'?PASSIVES[bonus.v].name:(bonus.kind==='skin'?BIRDS[bonus.v.b].skins.find(s=>s.id===bonus.v.s).name:bonus.v))+'</div>';}
+  $('#caseRes').innerHTML='<div class="e">'+b.emo+'</div><div class="n" style="color:'+r.color+'">'+b.name+'</div><div class="'+r.cls+'" style="letter-spacing:3px">'+r.name+'</div>'+bonusTxt;
+  $('#caseRes').classList.remove('hidden');$('#caseTake').classList.remove('hidden');
+  sfx('win');
+ },4350);
+}
+$('#caseTake').onclick=()=>{
+ const pc=pendingCase;if(!pc)return;
+ const owned=!!S.birds[pc.bird];
+ if(!owned){ownBird(pc.bird);if(!S.selected)S.selected=pc.bird;toast('Новая птица: '+BIRDS[pc.bird].name+'!','#a3e635');}
+ else{S.coins+=COMP[BIRDS[pc.bird].rar];toast('Дубликат → +'+COMP[BIRDS[pc.bird].rar]+' монет','#ffd76a');}
+ const b=pc.bonus;
+ if(b){if(b.kind==='coins')S.coins+=b.v;else if(b.kind==='crys')S.crys+=b.v;else if(b.kind==='feath')S.feath+=b.v;
+  else if(b.kind==='up')S.up+=b.v;else if(b.kind==='passive'){S.passives.push(b.v);toast('Пассивка: '+PASSIVES[b.v].name,'#c084fc');}
+  else if(b.kind==='skin'){if(S.birds[b.v.b])S.birds[b.v.b].skins.push(b.v.s);else S.feath+=5;}}
+ if(!S.firstCaseDone){S.firstCaseDone=true;toast('Обучение доступно перед первым боем','#37e0ff');}
+ pendingCase=null;save();refreshTop();
+ $('#caseOv').classList.add('hidden');sfx('close');
+ if(!$('#hangar').classList.contains('hidden'))renderHangar();
+};
+$('#firstCase').onclick=()=>{sfx('case');openCaseUI('luck');S.firstCaseDone=true;save();refreshTop();};
+
+/* ---------- АНГАР ---------- */
+let hangarSel=null;
+function renderHangar(){
+ const L=$('#birdList');L.innerHTML='';
+ BIRD_KEYS.forEach(k=>{
+  const own=!!S.birds[k];const b=BIRDS[k];
+  const row=document.createElement('div');row.className='bRow'+(hangarSel===k?' on':'');
+  row.innerHTML='<div class="e" style="'+(own?'':'filter:grayscale(1);opacity:.45')+'">'+b.emo+'</div>'+
+   '<div><div class="n">'+b.name+' <span class="'+RARITY[b.rar].cls+'" style="font-size:11px">'+(own?'Lv'+S.birds[k].lvl:RARITY[b.rar].name)+'</span></div>'+
+   '<div style="font-size:12px;color:#7d93b8">'+(own?(S.selected===k?'✓ выбрана':'в ангаре'):'не получена')+'</div></div>';
+  row.onclick=()=>{hangarSel=k;renderHangar();};
+  L.appendChild(row);
+ });
+ if(!hangarSel)hangarSel=S.selected||BIRD_KEYS[0];
+ renderDetail(hangarSel);
+}
+function renderDetail(k){
+ const b=BIRDS[k],own=!!S.birds[k],st=calcStats(k),o=S.birds[k]||{lvl:1};
+ const bar=(v)=>'<div class="bar"><i style="width:'+(v*10)+'%"></i></div>';
+ const row=(n,v,num)=>'<div class="statRow"><span>'+n+'</span>'+bar(v)+'<b>'+num+'</b></div>';
+ let skins='';
+ b.skins.forEach(s=>{
+  const has=own&&S.birds[k].skins.includes(s.id);const on=own&&S.birds[k].skin===s.id;
+  skins+='<div class="skin'+(on?' on':'')+'" data-skin="'+s.id+'"><div class="e">'+b.emo+'</div>'+
+   '<div style="font-size:11px">'+s.name+'</div>'+
+   '<div style="display:flex;gap:3px;justify-content:center;margin-top:4px">'+
+   [s.body,s.wing,s.acc].map(c=>'<i style="width:12px;height:12px;border-radius:3px;background:#'+c.toString(16).padStart(6,'0')+'"></i>').join('')+
+   '</div><div style="font-size:10px;color:'+(has?'#a3e635':'#ffd76a')+';margin-top:3px">'+(has?(on?'НАДЕТ':'выбрать'):(s.cost?s.cost.v+' '+CUR_NAME[s.cost.c]:''))+'</div></div>';
+ });
+ $('#birdDetail').innerHTML=
+  '<div style="display:flex;gap:18px;align-items:center"><div style="font-size:64px">'+b.emo+'</div>'+
+  '<div><h2 style="color:'+RARITY[b.rar].color+'">'+b.name+'</h2><div style="color:#7d93b8;max-width:420px">'+b.desc+'</div></div></div>'+
+  '<div style="margin-top:16px">'+row('УРОН',b.st.dmg,st.dmg.toFixed(0))+row('СКОРОСТЬ',b.st.speed,st.speed.toFixed(0))+
+  row('РАЗМЕР',b.st.size,st.size.toFixed(2))+row('ВЕС',b.st.weight,st.weight)+row('ЗАЩИТА',b.st.def,(st.def*100).toFixed(0)+'%')+
+  row('HP',b.st.hp,st.maxHp)+row('ВЫНОСЛ.',b.st.stam,st.stamMax)+'</div>'+
+  '<div style="margin-top:14px"><b style="color:#37e0ff">СПОСОБНОСТИ:</b><br>'+
+  b.ab.map((a,i)=>'<span style="margin-right:18px">'+a.icon+' <b>'+a.name+'</b> <span style="color:#7d93b8">('+(i?'Q':'E')+', кд '+a.cd+'с)</span></span>').join('')+'</div>'+
+  '<div style="margin-top:14px"><b style="color:#37e0ff">СКИНЫ ('+b.skins.length+'):</b></div><div id="skinRow">'+skins+'</div>'+
+  '<div style="display:flex;gap:12px;margin-top:10px">'+
+  (own?'<button class="btn big" id="detSelect" '+(S.selected===k?'disabled':'')+'>'+(S.selected===k?'ВЫБРАНА':'ВЫБРАТЬ')+'</button>'+
+   '<button class="btn gold" id="detUp">УЛУЧШИТЬ (⬆'+upgradeCost(o.lvl)+') → Lv'+(o.lvl+1)+'</button>'
+   :'<button class="btn" disabled>ПОЛУЧИ ИЗ ЯЩИКА</button>')+'</div>';
+ $$('#skinRow .skin').forEach(el=>el.onclick=()=>{
+  const sid=el.dataset.skin;const sk=b.skins.find(s=>s.id===sid);
+  if(!own){toast('Сначала получи птицу','#ff8091');sfx('err');return;}
+  if(S.birds[k].skins.includes(sid)){S.birds[k].skin=sid;sfx('click');}
+  else{if(!canAfford(sk.cost)){toast('Не хватает валюты','#ff8091');sfx('err');return;}pay(sk.cost);S.birds[k].skins.push(sid);S.birds[k].skin=sid;sfx('buy');toast('Скин получен: '+sk.name,'#a3e635');}
+  save();refreshTop();renderDetail(k);
+ });
+ const up=$('#detUp');if(up)up.onclick=()=>{const c=upgradeCost(o.lvl);if(S.up<c){toast('Нужно ⬆'+c,'#ff8091');sfx('err');return;}S.up-=c;S.birds[k].lvl++;sfx('rank');save();refreshTop();renderDetail(k);};
+ const sel=$('#detSelect');if(sel)sel.onclick=()=>{S.selected=k;save();refreshTop();renderHangar();sfx('click');};
+}
+
+/* ---------- ПРОФИЛЬ ---------- */
+function renderProfile(){
+ const av=$('#avaRow');av.innerHTML='';
+ BIRD_KEYS.forEach(k=>{const d=document.createElement('div');d.className='skin'+(S.avatar===BIRDS[k].emo?' on':'');
+  d.innerHTML='<div class="e">'+BIRDS[k].emo+'</div><div style="font-size:11px">'+BIRDS[k].name+'</div>';
+  d.onclick=()=>{S.avatar=BIRDS[k].emo;save();renderProfile();sfx('click');};av.appendChild(d);});
+ const st=S.stats,wr=st.matches?Math.round(st.wins/st.matches*100):0;
+ $('#profStats').innerHTML=[['ПОБЕД',st.wins],['ПОРАЖЕНИЙ',st.losses],['WINRATE',wr+'%'],['ЯИЦ УКРАДЕНО',st.eggs],['НОКАУТОВ',st.ko],['МАТЧЕЙ',st.matches],['КУБКОВ',S.cups],['ЭЛО (скрытое)',S.elo]]
+  .map(p=>'<div class="pStat"><b>'+p[1]+'</b>'+p[0]+'</div>').join('');
+ $('#rankLadder').innerHTML=RANKS.map((r,i)=>'<span class="rk'+(i===rankIndex(S.cups)?' on':'')+'">'+r.name+' • '+r.cups+'🏆</span>').join('')+
+  '<div style="width:100%;color:#5b7699;font-size:12px;margin-top:8px">ID: '+S.id+' • метка: '+S.tag+' • пасивок: '+S.passives.length+' ('+S.passives.map(p=>PASSIVES[p].icon).join(' ')+')</div>';
+}
+
+/* ---------- НАСТРОЙКИ ---------- */
+const KEY_LABEL={fwd:'Вперёд',back:'Назад',left:'Влево',right:'Вправо',up:'Вверх',boost:'Ускорение',ab1:'Способность E',ab2:'Способность Q',console:'Консоль'};
+function prettyKey(c){return c.replace('Key','').replace('Digit','').replace('ShiftLeft','SHIFT').replace('Space','ПРОБЕЛ').replace('Backquote','Ё').replace('Mouse0','ЛКМ');}
+function renderSettings(){
+ const s=S.settings;
+ $('#setBody').innerHTML=
+  '<div class="setRow"><label>Графика</label><select id="setGfx"><option value="low">НИЗКАЯ</option><option value="med">СРЕДНЯЯ</option><option value="high">ВЫСОКАЯ</option></select></div>'+
+  '<div class="setRow"><label>Музыка</label><input type="range" id="setMus" min="0" max="1" step=".05" value="'+s.music+'"></div>'+
+  '<div class="setRow"><label>Звуки</label><input type="range" id="setSfx" min="0" max="1" step=".05" value="'+s.sfx+'"></div>'+
+  '<div class="setRow"><label>Чувствительность камеры</label><input type="range" id="setSens" min=".3" max="2.5" step=".1" value="'+s.sens+'"></div>'+
+  '<div class="setRow"><label>Тряска камеры</label><input type="range" id="setShake" min="0" max="1" step="1" value="'+(s.shake?1:0)+'"></div>'+
+  '<h3 style="margin:18px 0 8px;color:#37e0ff;font-size:14px;letter-spacing:2px">ПЕРЕНАЗНАЧЕНИЕ КЛАВИШ</h3>'+
+  Object.keys(KEY_LABEL).map(k=>'<div class="setRow"><label>'+KEY_LABEL[k]+'</label><button class="btn keyBtn" data-key="'+k+'">'+prettyKey(S.keys[k])+'</button></div>').join('')+
+  '<div style="display:flex;gap:12px;margin-top:20px"><button class="btn" id="setResetKeys">СБРОС КЛАВИШ</button><button class="btn red" id="setWipe">УДАЛИТЬ АККАУНТ</button></div>';
+ $('#setGfx').value=s.gfx;
+ $('#setGfx').onchange=e=>{s.gfx=e.target.value;save();applySettings();toast('Графика: '+e.target.value);};
+ $('#setMus').oninput=e=>{s.music=+e.target.value;$('#music').volume=s.music;save();};
+ $('#setSfx').oninput=e=>{s.sfx=+e.target.value;save();sfx('ui');};
+ $('#setSens').oninput=e=>{s.sens=+e.target.value;save();};
+ $('#setShake').oninput=e=>{s.shake=+e.target.value===1;save();};
+ $$('#setBody .keyBtn').forEach(b=>b.onclick=()=>{
+  if(b.classList.contains('listen'))return;
+  b.classList.add('listen');b.textContent='НАЖМИ КЛАВИШУ...';
+  const h=e=>{e.preventDefault();S.keys[b.dataset.key]=e.code;b.textContent=prettyKey(e.code);b.classList.remove('listen');save();document.removeEventListener('keydown',h,true);};
+  setTimeout(()=>document.addEventListener('keydown',h,true),50);
+ });
+ $('#setResetKeys').onclick=()=>{S.keys=defaultSave().keys;save();renderSettings();toast('Клавиши сброшены');};
+ $('#setWipe').onclick=()=>{if(confirm('Удалить аккаунт '+S.nick+' безвозвратно?')){localStorage.removeItem(SAVE_KEY);location.reload();}};
+}
+function applySettings(){const m=$('#music');if(m)m.volume=S.settings.music;}
+
+/* ---------- ЧАТ / ДРУЗЬЯ ---------- */
+const CHAT_BOTS=['SkyWing','Klyva','PteraFan','GullMaster','nasvseh_fan'];
+const CHAT_LINES=['кто в рейтинг вечером?','выбил колибри с 5 ящика!!','орел имба нерфите','финские леса лучшие для кражи яиц','кто в клан SPiKes Squad?','феникс когда в магазине???','го 1 на 1 на русском поле'];
+function chatPush(who,text,sys){const b=$('#chatBox');const d=document.createElement('div');d.className='m'+(sys?' sys':'');
+ d.innerHTML=(sys?'':('<span class="u">'+who+':</span> '))+text;b.appendChild(d);b.scrollTop=b.scrollHeight;
+ if(typeof fbChatSend==='function'&&!sys)fbChatSend(who,text);}
+function renderSocial(){
+ if(!$('#chatBox').children.length){chatPush('','Добро пожаловать в общий чат SPiKes!',true);
+  CHAT_LINES.slice(0,3).forEach((l,i)=>setTimeout(()=>chatPush(CHAT_BOTS[i],l),400+i*700));}
+ $('#friendsList').innerHTML=S.friends.map(f=>'<div class="card"><div class="ic">'+(Math.random()<.5?'🟢':'⚪')+'</div><div class="nm">'+f+'</div><div class="ds">друг стаи</div><button class="btn red" style="width:100%">УБРАТЬ</button></div>').join('')+
+  '<div class="card"><div class="ic">➕</div><div class="nm">ДОБАВИТЬ</div><div class="ds">по нику</div><button class="btn" style="width:100%" id="frAdd">ДОБАВИТЬ</button></div>';
+ const fa=$('#frAdd');if(fa)fa.onclick=()=>{const n=prompt('Ник друга:');if(n&&n.trim()){S.friends.push(n.trim());save();renderSocial();toast('Друг добавлен');}};
+ $$('#friendsList .btn.red').forEach((b,i)=>b.onclick=()=>{S.friends.splice(i,1);save();renderSocial();});
+}
+$('#tabChat').onclick=()=>{$('#tabChat').classList.add('on');$('#tabFriends').classList.remove('on');$('#chatWrap').classList.remove('hidden');$('#friendsWrap').classList.add('hidden');};
+$('#tabFriends').onclick=()=>{$('#tabFriends').classList.add('on');$('#tabChat').classList.remove('on');$('#friendsWrap').classList.remove('hidden');$('#chatWrap').classList.add('hidden');renderSocial();};
+function chatSendMsg(){const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';chatPush(S.nick,v);sfx('ui');
+ setTimeout(()=>{if(Math.random()<.6)chatPush(pick(CHAT_BOTS),pick(['+','согласен','го','ахаха','кринж','норм']))},ri(900,2600));}
+$('#chatSend').onclick=chatSendMsg;
+$('#chatIn').onkeydown=e=>{if(e.key==='Enter')chatSendMsg();};
+setInterval(()=>{if(S&&!$('#social').classList.contains('hidden')&&Math.random()<.25)chatPush(pick(CHAT_BOTS),pick(CHAT_LINES));},14000);
+
+/* ---------- КЛАНЫ ---------- */
+const CLANS=[{n:'SPiKes Squad',t:'SPK',m:12},{n:'Ночные Крылья',t:'NGT',m:8},{n:'Перо и Клюв',t:'FK',m:21},{n:'Финские Совы',t:'OWL',m:5}];
+function renderClans(){
+ $('#clanList').innerHTML=CLANS.map((c,i)=>'<div class="card"><div class="ic">🛡️</div><div class="nm">['+c.t+'] '+c.n+'</div><div class="ds">участников: '+c.m+'</div><button class="btn" style="width:100%">'+(S.clan===i?'ВЫЙТИ':'ВСТУПИТЬ')+'</button></div>').join('')+
+  '<div class="card"><div class="ic">✚</div><div class="nm">СОЗДАТЬ КЛАН</div><div class="ds">стоит 2000 монет</div><button class="btn gold" style="width:100%" id="clCreate">СОЗДАТЬ</button></div>';
+ $$('#clanList .btn').forEach((b,i)=>{if(i>=CLANS.length)return;b.onclick=()=>{if(S.clan===i){S.clan=null;toast('Ты покинул клан');}else{S.clan=i;toast('Ты в клане ['+CLANS[i].t+']!','#a3e635');sfx('rank');}save();renderClans();};});
+ $('#clCreate').onclick=()=>{const n=prompt('Название клана:');if(!n)return;if(S.coins<2000){toast('Нужно 2000 монет','#ff8091');sfx('err');return;}S.coins-=2000;CLANS.push({n,t:n.slice(0,3).toUpperCase(),m:1});S.clan=CLANS.length-1;save();refreshTop();renderClans();toast('Клан создан!','#ffd76a');};
+}
+
+/* ---------- ТОПЫ ---------- */
+const TOPBOTS=[{n:'nasvseh',c:3120,t:'developer'},{n:'ModPtera',c:2410,t:'moderator'},{n:'PremiumGull',c:2260,t:'premium'},
+ {n:'EagleLord',c:1980},{n:'Cheater228',c:1750,t:'banned'},{n:'Klyva',c:1490},{n:'SkyWing',c:1210},{n:'ФиннУггор',c:980},
+ {n:'GullMaster',c:760},{n:'PteraFan',c:540},{n:'СнегирьБатя',c:330},{n:'ВоробейЮрий',c:210},{n:'ПтенецОлег',c:90}];
+function renderTop(){
+ const rows=TOPBOTS.map(b=>({n:b.n,c:b.c,t:b.t||'player'}));
+ rows.push({n:S.nick,c:S.cups,t:S.tag,me:true});
+ rows.sort((a,b)=>b.c-a.c);
+ $('#topList').innerHTML='<div class="topRow" style="color:#5b7699"><b>#</b><b>НИК</b><b>КУБКИ</b><b>РАНГ</b></div>'+
+  rows.slice(0,25).map((r,i)=>'<div class="topRow'+(r.me?' me':'')+'"><b>'+(i+1)+'</b><span>'+
+  (r.t==='banned'?'<s style="color:#ff8091">аккаунт временно заблокирован</s> ':'')+
+  (r.t==='developer'?'<span style="color:#37e0ff">[DEV]</span> ':r.t==='moderator'?'<span style="color:#a3e635">[MOD]</span> ':r.t==='premium'?'<span style="color:#ffd76a">[PREM]</span> ':'')+
+  r.n+'</span><b style="color:#fbbf24">'+r.c+'🏆</b><span style="color:#7d93b8;font-size:13px">'+rankName(r.c)+'</span></div>').join('');
+}
+
+/* ---------- ОБУЧЕНИЕ ---------- */
+const TUT=[
+ ['ДОБРО ПОЖАЛОВАТЬ В СТАЮ','Ты — птица. Цель матча: украсть 3 яйца из чужого гнезда и донести их до своего. Враги сделают всё, чтобы помешать.'],
+ ['ПОЛЁТ','WASD — движение, ПРОБЕЛ — набор высоты, SHIFT — ускорение (тратит выносливость). Камера следует за тобой. Потренируйся в первом бою.'],
+ ['БОЙ И СПОСОБНОСТИ','ЛКМ — удар клювом (наносит урон и выбивает яйцо из несущего). E и Q — способности твоей птицы, у каждой свои. Следи за кулдаунами внизу.'],
+ ['ЯЙЦА И ПОБЕДА','Подлетай к чужому гнезу, чтобы схватить яйцо (E рядом с гнезом тоже работает). Неси яйцо в своё гнездо. Команда, первой собравшая 3 яйца, побеждает.'],
+ ['РАНГИ И ЭЛО','За победы дают кубки и ранги: от Скорлупы до Короля птиц. Скрытое ЭЛО влияет на награды — смотри его в консоли (клавиша Ё). Удачи, боец!']
+];
+let tutI=0,tutCb=null;
+function startTutorial(cb){tutI=0;tutCb=cb||null;$('#tut').classList.remove('hidden');showTut();}
+function showTut(){$('#tutTitle').textContent=TUT[tutI][0];$('#tutText').textContent=TUT[tutI][1];$('#tutNext').textContent=tutI===TUT.length-1?'В БОЙ ▶':'ДАЛЕЕ ▶';}
+$('#tutNext').onclick=()=>{sfx('click');tutI++;if(tutI>=TUT.length){$('#tut').classList.add('hidden');S.tutorialDone=true;save();if(tutCb){const c=tutCb;tutCb=null;c();}}else showTut();};
+
+/* ---------- ВЫБОР РЕЖИМА / СТАРТ ---------- */
+let curMode='ranked';
+$$('.mode').forEach(b=>b.onclick=()=>{$$('.mode').forEach(x=>x.classList.remove('on'));b.classList.add('on');curMode=b.dataset.mode;sfx('click');});
+$('#outpostBtn').onclick=()=>{$$('.mode').forEach(x=>x.classList.remove('on'));curMode='outpost';toast('Режим ФОРПОСТ: оборона гнезда волнами','#ffd76a');openScr('play');};
+$('#playBtn').onclick=()=>openScr('play');
+$('#playBack').onclick=()=>closeScr('play');
+$$('.mapCard').forEach(c=>c.onclick=()=>beginMatch(curMode,c.dataset.map));
+function beginMatch(mode,map){
+ if(!S.selected){toast('Сначала получи птицу!','#ff8091');sfx('err');return;}
+ closeScr('play');
+ if(!S.tutorialDone){startTutorial(()=>launchMatch(mode,map));return;}
+ launchMatch(mode,map);
+}
+function launchMatch(mode,map){if(typeof startMatch==='function')startMatch(mode,map);else toast('Движок появится в части 4','#ffd76a');}
+
+/* ---------- КОНСОЛЬ (база, команды дополнятся в части 5) ---------- */
+const CMD={};
+function conLog(t){const l=$('#conLog');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight;}
+function toggleConsole(){const c=$('#console');c.classList.toggle('hidden');if(!c.classList.contains('hidden')){$('#conIn').focus();conLog('--- SPiKes OS • help — список команд ---');}}
+CMD.help=()=>conLog('команды: help, elo, id, stats, clear'+(S.tag==='developer'||DEV?' | dev: give, tag, ban':''));
+CMD.elo=()=>conLog('скрытое ЭЛО: '+S.elo+' • ранг: '+rankName(S.cups)+' • кубки: '+S.cups);
+CMD.id=()=>conLog('ID: '+S.id+' • метка: '+S.tag);
+CMD.stats=()=>conLog('побед:'+S.stats.wins+' пораж:'+S.stats.losses+' яиц:'+S.stats.eggs+' нокаутов:'+S.stats.ko);
+CMD.clear=()=>{$('#conLog').textContent='';};
+let DEV=false;
+$('#conIn').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();e.target.value='';if(!v)return;conLog('> '+v);
+ const p=v.split(' ');const f=CMD[p[0].toLowerCase()];if(f)f(...p.slice(1));else conLog('неизвестная команда');};
+document.addEventListener('keydown',e=>{if(S&&e.code===S.keys.console&&!$('#auth').classList.contains('hidden')===false){e.preventDefault();toggleConsole();}});
+/* ==================== ЧАСТЬ 4: 3D-МИР (THREE.JS) ==================== */
+function loadThree(cb){if(window.THREE)return cb();const s=document.createElement('script');
+ s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+ s.onload=cb;s.onerror=()=>toast('Не удалось загрузить 3D-движок (нет интернета?)','#ff8091');
+ document.head.appendChild(s);}
+let SCN=null,CAM=null,REN=null,SUN=null,CLOCK=null;
+const W={birds:[],nests:{},groundEggs:[],bounds:200,player:null,map:null,delivered:{blue:0,red:0}};
+const M={active:false,mode:'ranked',map:'field',time:180};
+const KS={};
+let shakeAmt=0;
+document.addEventListener('keydown',e=>{KS[e.code]=true;if(e.code==='Space')e.preventDefault();});
+document.addEventListener('keyup',e=>{KS[e.code]=false;});
+function teamColor(t){return t==='blue'?0x37e0ff:0xff4455;}
+function baseStats(key){const b=BIRDS[key].st;return{maxHp:60+b.hp*14,speed:14+b.speed*2.2,dmg:6+b.dmg*2.4,
+ def:clamp(b.def*.045,0,.5),size:.8+b.size*.12,weight:b.weight,stamMax:100+b.stam*10,turn:2.6-b.weight*.12};}
+
+/* ---------- МОДЕЛЬ ПТИЦЫ ИЗ ПРИМИТИВОВ ---------- */
+function makeBirdMesh(key,col,scale){
+ const g=new THREE.Group();
+ const matB=new THREE.MeshPhongMaterial({color:col.body,shininess:30});
+ const matW=new THREE.MeshPhongMaterial({color:col.wing,shininess:20});
+ const matA=new THREE.MeshPhongMaterial({color:col.acc,emissive:col.acc,emissiveIntensity:.35});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.55,14,12),matB);body.scale.set(1,.85,1.5);g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),matB);head.position.set(0,.35,.85);g.add(head);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,8),new THREE.MeshPhongMaterial({color:0xffb347}));
+ beak.rotation.x=Math.PI/2;beak.position.set(0,.3,1.25);g.add(beak);
+ const eyeL=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),new THREE.MeshBasicMaterial({color:0x111111}));
+ eyeL.position.set(.16,.42,.95);g.add(eyeL);
+ const eyeR=eyeL.clone();eyeR.position.x=-.16;g.add(eyeR);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(.22,.7,6),matW);tail.rotation.x=-Math.PI/2.3;tail.position.set(0,.1,-.95);g.add(tail);
+ const wingGeo=new THREE.BoxGeometry(1.25,.06,.55);wingGeo.translate(.62,0,0);
+ const wR=new THREE.Mesh(wingGeo,matW);wR.position.set(.45,.15,.1);g.add(wR);
+ const wL=new THREE.Mesh(wingGeo,matW);wL.position.set(-.45,.15,.1);wL.rotation.y=Math.PI;g.add(wL);
+ const crest=new THREE.Mesh(new THREE.ConeGeometry(.09,.35,6),matA);crest.position.set(0,.68,.7);g.add(crest);
+ if(key==='phoenix'){for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.1,.5+i*.12,6),matA);
+  f.position.set((i-1)*.18,.3,-.9-i*.1);f.rotation.x=-.6;g.add(f);}}
+ if(key==='hummingbird'){const bl=new THREE.Mesh(new THREE.ConeGeometry(.05,.7,6),new THREE.MeshPhongMaterial({color:0x222222}));
+  bl.rotation.x=Math.PI/2;bl.position.set(0,.3,1.45);g.add(bl);}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.05,8,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0}));
+ ring.rotation.x=Math.PI/2;ring.position.y=-.7;g.add(ring);
+ g.scale.setScalar(scale);
+ g.userData={wL,wR,flap:Math.random()*6,ring,body};
+ return g;
+}
+function spawnBird(key,team,pos,isPlayer){
+ const st=isPlayer?calcStats(key):baseStats(key);
+ const col=isPlayer?skinOf(key):BIRDS[key].skins[0];
+ const mesh=makeBirdMesh(key,{body:col.body,wing:col.wing,acc:isPlayer?col.acc:teamColor(team)},st.size);
+ mesh.userData.ring.material.color.setHex(teamColor(team));
+ mesh.userData.ring.material.opacity=.55;
+ mesh.position.copy(pos);SCN.add(mesh);
+ const o={key,team,isPlayer:!!isPlayer,mesh,st,hp:st.maxHp,stam:st.stamMax,vel:new THREE.Vector3(),
+  yaw:team==='blue'?Math.PI:0,target:new THREE.Vector3(),think:0,carry:null,cd1:0,cd2:0,
+  stun:0,slow:0,shield:0,invis:0,burn:0,burnT:0,alive:true,respawn:0,flapV:0};
+ W.birds.push(o);if(isPlayer)W.player=o;
+ return o;
+}
+
+/* ---------- ГНЕЗДО С ЯЙЦАМИ ---------- */
+function makeNest(team,pos){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(3.4,4,1.4,12),new THREE.MeshLambertMaterial({color:0x6b4a2b}));
+ g.add(base);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(3.4,.5,8,20),new THREE.MeshLambertMaterial({color:0x8a6136}));
+ rim.rotation.x=Math.PI/2;rim.position.y=.7;g.add(rim);
+ const flag=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6,6),new THREE.MeshBasicMaterial({color:teamColor(team)}));
+ flag.position.set(0,3.4,0);g.add(flag);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3,6),new THREE.MeshLambertMaterial({color:0x444444}));
+ pole.position.set(0,1.8,0);g.add(pole);
+ const eggs=[];
+ for(let i=0;i<3;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.55,10,10),new THREE.MeshPhongMaterial({color:0xf7f3e8}));
+  e.scale.set(1,1.25,1);e.position.set(Math.cos(i*2.1)*1.4,1.1,Math.sin(i*2.1)*1.4);e.userData.taken=false;g.add(e);eggs.push(e);}
+ g.position.copy(pos);SCN.add(g);
+ W.nests[team]={mesh:g,eggs,pos:pos.clone()};
+}
+function carryEgg(o){
+ if(o.carry)return false;
+ const enemy=o.team==='blue'?'red':'blue';const n=W.nests[enemy];
+ const e=n.eggs.find(x=>!x.userData.taken);if(!e)return false;
+ e.userData.taken=true;e.visible=false;
+ const em=new THREE.Mesh(new THREE.SphereGeometry(.5,10,10),new THREE.MeshPhongMaterial({color:0xf7f3e8,emissive:0x332200}));
+ em.scale.set(1,1.25,1);em.position.set(0,.2,1.5);o.mesh.add(em);o.carry=em;
+ return true;
+}
+function dropCarriedEgg(o){
+ if(!o.carry)return;
+ o.mesh.remove(o.carry);o.carry=null;
+ const em=new THREE.Mesh(new THREE.SphereGeometry(.5,10,10),new THREE.MeshPhongMaterial({color:0xf7f3e8,emissive:0x222200}));
+ em.scale.set(1,1.25,1);em.position.copy(o.mesh.position);em.position.y=.6;SCN.add(em);
+ W.groundEggs.push({mesh:em,pos:em.position.clone()});
+}
+function pickGroundEgg(o){
+ if(o.carry)return false;
+ for(let i=0;i<W.groundEggs.length;i++){const ge=W.groundEggs[i];
+  if(ge.pos.distanceTo(o.mesh.position)<4){SCN.remove(ge.mesh);W.groundEggs.splice(i,1);
+   const em=new THREE.Mesh(new THREE.SphereGeometry(.5,10,10),new THREE.MeshPhongMaterial({color:0xf7f3e8,emissive:0x332200}));
+   em.scale.set(1,1.25,1);em.position.set(0,.2,1.5);o.mesh.add(em);o.carry=em;return true;}}
+ return false;
+}
+function deliverEgg(o){
+ if(!o.carry)return false;
+ const n=W.nests[o.team];
+ if(o.mesh.position.distanceTo(n.pos)>8)return false;
+ o.mesh.remove(o.carry);o.carry=null;
+ W.delivered[o.team]++;
+ const slot=n.eggs.find(x=>x.userData.delivered===undefined&&!x.visible&&x.userData.taken);
+ const e2=new THREE.Mesh(new THREE.SphereGeometry(.55,10,10),new THREE.MeshPhongMaterial({color:0xfff7cf,emissive:0x665500}));
+ e2.scale.set(1,1.25,1);e2.position.set(Math.cos(W.delivered[o.team]*2.1)*1.4,1.3,Math.sin(W.delivered[o.team]*2.1)*1.4);
+ n.mesh.add(e2);
+ return true;
+}
+
+/* ---------- ГЕНЕРАЦИЯ КАРТ ---------- */
+function makeTree(kind,x,z,s){
+ const g=new THREE.Group();
+ if(kind==='pine'){const t=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.4*s,2*s,6),new THREE.MeshLambertMaterial({color:0x5e3d1c}));
+  t.position.y=s;g.add(t);
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((2.2-i*.55)*s,(2.6-i*.4)*s,8),new THREE.MeshLambertMaterial({color:0x1d5e33}));
+   c.position.y=(2.2+i*1.5)*s;g.add(c);}}
+ else{const t=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.3*s,3*s,6),new THREE.MeshLambertMaterial({color:0xe8e4da}));
+  t.position.y=1.5*s;g.add(t);
+  const c=new THREE.Mesh(new THREE.SphereGeometry(1.6*s,8,8),new THREE.MeshLambertMaterial({color:0x4f8f3a}));
+  c.position.y=3.4*s;g.add(c);}
+ g.position.set(x,0,z);SCN.add(g);return g;
+}
+function makeWater(w,h,x,z,rot){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+ new THREE.MeshPhongMaterial({color:0x2f6fb0,transparent:true,opacity:.82,shininess:90}));
+ m.rotation.x=-Math.PI/2;m.rotation.z=rot||0;m.position.set(x,.12,z);SCN.add(m);return m;}
+function makeRock(x,z,s){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),new THREE.MeshLambertMaterial({color:0x7d848c}));
+ m.position.set(x,s*.5,z);m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));SCN.add(m);return m;}
+function buildWorld(map){
+ SCN=new THREE.Scene();
+ const B=map==='field'?200:100;W.bounds=B;W.map=map;
+ const sky=map==='field'?0x8ecae6:0x8fb0c9;
+ SCN.background=new THREE.Color(sky);SCN.fog=new THREE.Fog(sky,B*.35,B*1.6);
+ CAM=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,2000);
+ REN=new THREE.WebGLRenderer({antialias:S.settings.gfx!=='low'});
+ REN.setSize(innerWidth,innerHeight);
+ REN.setPixelRatio(S.settings.gfx==='high'?Math.min(devicePixelRatio,2):S.settings.gfx==='med'?1.25:1);
+ if(S.settings.gfx==='high'){REN.shadowMap.enabled=true;SUN.castShadow=true;}
+ $('#bg3d').innerHTML='';$('#bg3d').appendChild(REN.domElement);
+ SCN.add(new THREE.HemisphereLight(0xbfd8ff,0x3a4a2a,.9));
+ SUN=new THREE.DirectionalLight(0xfff2cc,1.15);SUN.position.set(B*.4,120,B*.25);SCN.add(SUN);
+ if(S.settings.gfx==='high'){SUN.castShadow=true;SUN.shadow.mapSize.set(1024,1024);
+  SUN.shadow.camera.left=-B;SUN.shadow.camera.right=B;SUN.shadow.camera.top=B;SUN.shadow.camera.bottom=-B;}
+ const gcol=map==='field'?0x79b042:0x2c5a41;
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(B*2,B*2),new THREE.MeshLambertMaterial({color:gcol}));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=S.settings.gfx==='high';SCN.add(ground);
+ for(let i=0;i<14;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(6,16),10),
+  new THREE.MeshLambertMaterial({color:map==='field'?0x8fc257:0x35684c}));
+  p.rotation.x=-Math.PI/2;p.position.set(rnd(-B,B),.06,rnd(-B,B));SCN.add(p);}
+ if(map==='field'){
+  makeWater(20,B*2,-B*.45,0,.12);
+  const lake=new THREE.Mesh(new THREE.CircleGeometry(24,20),new THREE.MeshPhongMaterial({color:0x2f6fb0,transparent:true,opacity:.85}));
+  lake.rotation.x=-Math.PI/2;lake.position.set(B*.5,.14,B*.35);SCN.add(lake);
+  for(let i=0;i<46;i++)makeTree('pine',rnd(-B,-B*.55),rnd(-B,B),rnd(.8,1.4));
+  for(let i=0;i<26;i++)makeTree('birch',rnd(-B*.3,B*.9),rnd(-B*.9,B*.9),rnd(.7,1.2));
+  for(let i=0;i<10;i++)makeRock(rnd(-B,B),rnd(-B,B),rnd(1,2.4));
+  for(let i=0;i<7;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(rnd(6,11),8,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
+   c.scale.set(2,.6,1);c.position.set(rnd(-B,B),rnd(60,90),rnd(-B,B));SCN.add(c);}
+ }else{
+  makeWater(B*2,9,0,B*.2,-.06);
+  [[-B*.5,-B*.4],[B*.45,B*.45]].forEach(p=>{const l=new THREE.Mesh(new THREE.CircleGeometry(13,18),
+   new THREE.MeshPhongMaterial({color:0x2f6fb0,transparent:true,opacity:.85}));
+   l.rotation.x=-Math.PI/2;l.position.set(p[0],.14,p[1]);SCN.add(l);});
+  for(let i=0;i<80;i++){const a=rnd(0,6.28),r=rnd(12,B*.95);makeTree('pine',Math.cos(a)*r,Math.sin(a)*r,rnd(.9,1.6));}
+  for(let i=0;i<14;i++)makeRock(rnd(-B,B),rnd(-B,B),rnd(1,2));
+ }
+ makeNest('blue',new THREE.Vector3(0,0,B-26));
+ makeNest('red',new THREE.Vector3(0,0,-(B-26)));
+ CLOCK=new THREE.Clock();
+}
+function spawnAll(){
+ W.birds=[];W.groundEggs=[];W.delivered={blue:0,red:0};
+ const B=W.bounds;
+ const p=spawnBird(S.selected,'blue',new THREE.Vector3(rnd(-6,6),6,B-32),true);
+ const pool=['pigeon','sparrow','bullfinch','crow','pigeon','sparrow'];
+ for(let i=0;i<2;i++)spawnBird(pick(pool),'blue',new THREE.Vector3(rnd(-14,14),6,B-38),false);
+ for(let i=0;i<3;i++)spawnBird(pick(pool),'red',new THREE.Vector3(rnd(-14,14),6,-(B-38)),false);
+}
+function disposeWorld(){
+ if(!SCN)return;
+ SCN.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose&&o.material.dispose();});
+ if(REN)REN.dispose();
+ $('#bg3d').innerHTML='';SCN=null;REN=null;W.birds=[];W.player=null;W.nests={};W.groundEggs=[];
+}
+
+/* ---------- ФИЗИКА ПОЛЁТА ИГРОКА ---------- */
+function updateFlight(dt){
+ const p=W.player;if(!p||!p.alive)return;
+ const k=S.keys;
+ if(p.stun>0){p.stun-=dt;}
+ else{
+  const turn=p.st.turn*(p.slow>0?.5:1);
+  if(KS[k.left])p.yaw+=turn*dt;
+  if(KS[k.right])p.yaw-=turn*dt;
+  const fwd=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
+  const boost=KS[k.boost]&&p.stam>1;
+  const maxSp=p.st.speed*(boost?1.6:1)*(p.slow>0?.55:1);
+  const accel=42*(boost?1.7:1);
+  if(KS[k.fwd])p.vel.addScaledVector(fwd,accel*dt);
+  if(KS[k.back])p.vel.addScaledVector(fwd,-accel*.6*dt);
+  if(KS[k.up])p.vel.y+=30*dt;
+  if(KS['KeyC'])p.vel.y-=26*dt;
+  p.vel.y-=6*dt;
+  const hs=Math.hypot(p.vel.x,p.vel.z);
+  if(hs>maxSp){p.vel.x*=maxSp/hs;p.vel.z*=maxSp/hs;}
+  p.vel.y=clamp(p.vel.y,-24,26);
+  p.vel.multiplyScalar(1-1.6*dt);
+  if(boost)p.stam=Math.max(0,p.stam-26*dt);else p.stam=Math.min(p.st.stamMax,p.stam+14*dt);
+ }
+ if(p.slow>0)p.slow-=dt;
+ p.mesh.position.addScaledVector(p.vel,dt);
+ const B=W.bounds-6;
+ p.mesh.position.x=clamp(p.mesh.position.x,-B,B);
+ p.mesh.position.z=clamp(p.mesh.position.z,-B,B);
+ p.mesh.position.y=clamp(p.mesh.position.y,1.6,80);
+ p.mesh.rotation.y=p.yaw;
+ const bank=(KS[k.left]?1:0)-(KS[k.right]?1:0);
+ p.mesh.rotation.z+=((bank*.55)-p.mesh.rotation.z)*6*dt;
+ p.mesh.rotation.x+=(((KS[k.fwd]?-.12:0)+(KS[k.back]?.12:0))-p.mesh.rotation.x)*6*dt;
+ flapBird(p,dt);
+ const spd=p.vel.length();
+ const back=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw)).multiplyScalar(-13-p.st.size*2);
+ const want=p.mesh.position.clone().add(back);want.y=p.mesh.position.y+6.5;
+ const lerp=1-Math.exp(-5.5*dt*S.settings.sens);
+ CAM.position.lerp(want,lerp);
+ if(shakeAmt>0){shakeAmt=Math.max(0,shakeAmt-dt*2.2);
+  CAM.position.x+=rnd(-1,1)*shakeAmt*.5;CAM.position.y+=rnd(-1,1)*shakeAmt*.4;}
+ const look=p.mesh.position.clone().add(new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw)).multiplyScalar(8));
+ look.y+=1.5;CAM.lookAt(look);
+}
+function flapBird(o,dt){
+ const u=o.mesh.userData;
+ o.flapV+=dt*(7+o.vel.length()*.35+(o.isPlayer&&KS[S.keys.boost]?6:0));
+ const a=Math.sin(o.flapV)*.85;
+ u.wR.rotation.z=a;u.wL.rotation.z=-a;
+}
+function basicWander(dt){
+ W.birds.forEach(o=>{
+  if(o.isPlayer||!o.alive)return;
+  o.think-=dt;
+  if(o.think<=0){o.think=rnd(2,4);
+   o.target.set(rnd(-W.bounds*.7,W.bounds*.7),rnd(4,26),rnd(-W.bounds*.7,W.bounds*.7));}
+  steerTo(o,o.target,dt,.75);
+  flapBird(o,dt);
+ });
+}
+function steerTo(o,tgt,dt,spMul){
+ const d=tgt.clone().sub(o.mesh.position);
+ const wantYaw=Math.atan2(d.x,d.z);
+ let dy=wantYaw-o.yaw;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;
+ o.yaw+=clamp(dy,-2.4*dt,2.4*dt);
+ const sp=o.st.speed*.55*(spMul||1);
+ const fwd=new THREE.Vector3(Math.sin(o.yaw),0,Math.cos(o.yaw));
+ o.vel.lerp(fwd.multiplyScalar(sp),3*dt);
+ o.vel.y+=clamp(tgt.y-o.mesh.position.y,-8,8)*dt;
+ o.mesh.position.addScaledVector(o.vel,dt);
+ const B=W.bounds-6;
+ o.mesh.position.x=clamp(o.mesh.position.x,-B,B);
+ o.mesh.position.z=clamp(o.mesh.position.z,-B,B);
+ o.mesh.position.y=clamp(o.mesh.position.y,1.6,70);
+ o.mesh.rotation.y=o.yaw;
+ o.mesh.rotation.z+=(-clamp(dy,-1,1)*.4-o.mesh.rotation.z)*4*dt;
+}
+
+/* ---------- ГЛАВНЫЙ ЦИКЛ ---------- */
+function animateLoop(){
+ requestAnimationFrame(animateLoop);
+ if(!SCN||!REN)return;
+ const dt=Math.min(.05,CLOCK.getDelta());
+ if(M.active){
+  updateFlight(dt);
+  if(window.botAI)window.botAI(dt);else basicWander(dt);
+  W.birds.forEach(o=>{if(!o.isPlayer&&o.alive)flapBird(o,dt);});
+  if(window.onFrame)window.onFrame(dt);
+ }
+ REN.render(SCN,CAM);
+}
+window.addEventListener('resize',()=>{if(CAM&&REN){CAM.aspect=innerWidth/innerHeight;CAM.updateProjectionMatrix();REN.setSize(innerWidth,innerHeight);}});
+
+/* ---------- СТАРТ МАТЧА ---------- */
+function startMatch(mode,map){
+ loadThree(()=>{
+  disposeWorld();
+  M.active=true;M.mode=mode;M.map=map;M.time=mode==='train'?600:180;
+  buildWorld(map);spawnAll();
+  SCREENS.forEach(s=>$('#'+s).classList.add('hidden'));
+  $('#menu').classList.add('hidden');$('#topbar').classList.add('hidden');
+  $('#hud').classList.remove('hidden');
+  sfx('win');
+  toast((map==='field'?'РУССКОЕ ПОЛЕ':'ФИНСКИЕ ЛЕСА')+' • '+({ranked:'РЕЙТИНГ',normal:'ОБЫЧНАЯ',train:'ТРЕНИРОВКА',outpost:'ФОРПОСТ'})[mode],'#37e0ff');
+  if(!animateLoop._on){animateLoop._on=true;animateLoop();}
+ });
+}
+/* ==================== ЧАСТЬ 5: ГЕЙМПЛЕЙ • ИИ • БОИ • FIREBASE ==================== */
+/* ---------- статусы, кулдауны, энергия ---------- */
+function tickStatus(o,dt){
+ if(o.stun>0)o.stun-=dt;if(o.slow>0)o.slow-=dt;if(o.shield>0)o.shield-=dt;if(o.invis>0)o.invis-=dt;
+ if(o.cd1>0)o.cd1-=dt;if(o.cd2>0)o.cd2-=dt;o.atkCd=(o.atkCd||0)-dt;
+ if(o.en===undefined)o.en=100;o.en=Math.min(100,o.en+10*dt);
+ if(o.burnT>0){o.burnT-=dt;o.hp-=o.burnDmg*dt;}
+}
+/* ---------- способности всех 7 птиц ---------- */
+function useAbility(o,i){
+ const a=BIRDS[o.key].ab[i];if(!a||!o.alive||o.stun>0)return;
+ if(i===0?o.cd1>0:o.cd2>0)return;
+ const cost=i===0?35:50;
+ if(o.en<cost){if(o.isPlayer){toast('Мало энергии!','#ff8091');sfx('err');}return;}
+ if(i===0)o.cd1=a.cd;else o.cd2=a.cd;o.en-=cost;
+ const foes=W.birds.filter(b=>b.alive&&b.team!==o.team&&b.invis<=0);
+ const near=foes.filter(b=>b.mesh.position.distanceTo(o.mesh.position)<16);
+ switch(a.type){
+  case 'heal':o.hp=Math.min(o.st.maxHp,o.hp+o.st.maxHp*a.power);if(o.isPlayer)toast(a.icon+' Лечение!','#a3e635');break;
+  case 'dash':{const f=new THREE.Vector3(Math.sin(o.yaw),0,Math.cos(o.yaw));o.vel.addScaledVector(f,o.st.speed*a.power);if(o.isPlayer)shakeAmt=Math.max(shakeAmt,.35);}break;
+  case 'stun':near.forEach(b=>{b.stun=a.dur;});if(o.isPlayer&&near.length)toast(a.icon+' Оглушено: '+near.length,'#37e0ff');break;
+  case 'slow':near.forEach(b=>{b.slow=a.dur;});if(o.isPlayer&&near.length)toast(a.icon+' Враги замедлены','#37e0ff');break;
+  case 'shield':o.shield=a.dur;o.shieldP=a.power;if(o.isPlayer)toast(a.icon+' Щит активен','#37e0ff');break;
+  case 'invis':o.invis=a.dur;o.mesh.visible=false;if(o.isPlayer)toast(a.icon+' Ты в тени...','#c084fc');break;
+  case 'magnet':{foes.forEach(b=>{if(b.carry&&b.mesh.position.distanceTo(o.mesh.position)<a.power){dropCarriedEgg(b);if(o.isPlayer)toast(a.icon+' Яйцо выбито!','#ffd76a');}});break;}
+  case 'dive':near.forEach(b=>hit(o,b,a.power/Math.max(1,o.st.dmg)));if(o.isPlayer){shakeAmt=.8;if(near.length)toast(a.icon+' Пике попало!','#ffd76a');}break;
+  case 'burn':near.forEach(b=>{b.burnT=3;b.burnDmg=a.power/3;});if(o.isPlayer&&near.length)toast(a.icon+' Враги горят!','#ff8091');break;
+ }
+ if(o.isPlayer)sfx('buy');
+}
+/* ---------- урон и нокауты ---------- */
+function hit(att,tgt,mult){
+ if(!tgt.alive||tgt.invis>0)return false;
+ let d=att.st.dmg*(mult||1)*(1-tgt.st.def);
+ if(tgt.shield>0)d*=(1-(tgt.shieldP||.5));
+ tgt.hp-=d;
+ const kb=tgt.mesh.position.clone().sub(att.mesh.position);kb.y=0;
+ if(kb.lengthSq()>0)tgt.vel.addScaledVector(kb.normalize(),9);
+ if(tgt.isPlayer){$('#dmgFlash').style.opacity=1;setTimeout(()=>$('#dmgFlash').style.opacity=0,180);
+  if(S.settings.shake)shakeAmt=Math.max(shakeAmt,.7);sfx('hit');}
+ if(att.isPlayer)sfx('hit');
+ if(tgt.hp<=0)kill(tgt,att);
+ return true;
+}
+function kill(tgt,att){
+ tgt.alive=false;tgt.respawn=4;dropCarriedEgg(tgt);
+ if(att&&att.isPlayer){S.stats.ko++;toast('💥 НОКАУТ: '+BIRDS[tgt.key].name+'!','#ffd76a');sfx('win');save();}
+ if(tgt.isPlayer){toast('Тебя сбили! Возрождение...','#ff8091');sfx('lose');shakeAmt=1.1;}
+}
+function playerAttack(){
+ const p=W.player;if(!p||!p.alive||p.stun>0||p.atkCd>0)return;
+ p.atkCd=.7;
+ let best=null,bd=8;
+ W.birds.forEach(b=>{if(b.team!==p.team&&b.alive&&b.invis<=0){const d=b.mesh.position.distanceTo(p.mesh.position);if(d<bd){bd=d;best=b;}}});
+ if(best){hit(p,best,1);if(best.carry&&Math.random()<.5){dropCarriedEgg(best);toast('🥚 Яйцо выбито!','#ffd76a');}}
+ else sfx('ui');
+}
+/* ---------- ИИ БОТОВ ---------- */
+window.botAI=function(dt){
+ W.birds.forEach(o=>{
+  if(o.isPlayer||!o.alive)return;
+  if(o.role===undefined){const mates=W.birds.filter(b=>b.team===o.team&&!b.isPlayer);o.role=mates.indexOf(o)<2?'thief':'fight';}
+  if(o.stun>0)return;
+  const enemyTeam=o.team==='blue'?'red':'blue';
+  const myNest=W.nests[o.team],enNest=W.nests[enemyTeam];
+  let tgt=null;
+  if(o.carry){
+   tgt=myNest.pos.clone();tgt.y=5;
+  }else{
+   const carrier=W.birds.find(b=>b.alive&&b.team===enemyTeam&&b.carry);
+   let nearE=null,nd=1e9;
+   W.birds.forEach(b=>{if(b.alive&&b.team===enemyTeam&&b.invis<=0){const d=b.mesh.position.distanceTo(o.mesh.position);if(d<nd){nd=d;nearE=b;}}});
+   if(o.role==='fight'&&carrier)tgt=carrier.mesh.position.clone();
+   else if(o.role==='fight'&&nearE&&nd<20)tgt=nearE.mesh.position.clone();
+   else if(enNest.eggs.some(e=>!e.userData.taken))tgt=enNest.pos.clone(),tgt.y=4;
+   else if(W.groundEggs.length)tgt=W.groundEggs[0].pos.clone();
+   else tgt=myNest.pos.clone(),tgt.y=10;
+   if(nearE&&nd<6&&o.atkCd<=0){hit(o,nearE,1);o.atkCd=1.5;}
+   if(nearE&&nd<15&&Math.random()<.01)useAbility(o,ri(0,1));
+   if(o.hp<o.st.maxHp*.35&&Math.random()<.02)useAbility(o,0);
+  }
+  if(tgt)steerTo(o,tgt,dt,o.carry?1:.92);
+ });
+};
+/* ---------- ГЛАВНЫЙ КАДР МАТЧА ---------- */
+window.onFrame=function(dt){
+ M.time-=dt;
+ W.birds.forEach(o=>{
+  tickStatus(o,dt);
+  if(!o.alive){o.respawn-=dt;
+   if(o.respawn<=0){o.alive=true;o.hp=o.st.maxHp;o.stam=o.st.stamMax;o.mesh.visible=true;
+    o.mesh.position.copy(W.nests[o.team].pos);o.mesh.position.y=6;o.vel.set(0,0,0);}
+   return;}
+  if(o.invis<=0)o.mesh.visible=true;
+  if(!o.carry){
+   const en=o.team==='blue'?'red':'blue';
+   if(o.mesh.position.distanceTo(W.nests[en].pos)<7)carryEgg(o);
+   else if(W.groundEggs.length)pickGroundEgg(o);
+  }else{
+   if(deliverEgg(o)){
+    if(o.isPlayer){S.stats.eggs++;sfx('egg');toast('🥚 Яйцо в гнезде! '+W.delivered.blue+' / 3','#ffd76a');save();}
+    else sfx('lose');
+   }
+  }
+ });
+ if(M.mode==='outpost'){if(W.delivered.red>=3)return endMatch('red');if(M.time<=0)return endMatch('blue');}
+ else{
+  if(W.delivered.blue>=3)return endMatch('blue');
+  if(W.delivered.red>=3)return endMatch('red');
+  if(M.time<=0)return endMatch(W.delivered.blue===W.delivered.red?'draw':(W.delivered.blue>W.delivered.red?'blue':'red'));
+ }
+ updateHUD();
+};
+function updateHUD(){
+ const p=W.player;if(!p)return;
+ $('#hpFill').style.width=clamp(p.hp/p.st.maxHp*100,0,100)+'%';
+ $('#enFill').style.width=clamp(p.en,0,100)+'%';
+ $('#stFill').style.width=clamp(p.stam/p.st.stamMax*100,0,100)+'%';
+ $('#eggHud').textContent='🥚 '+W.delivered.blue+' / 3';
+ $('#scoreHud').textContent=W.delivered.blue+' : '+W.delivered.red;
+ const t=Math.max(0,M.time),mm=Math.floor(t/60),ss=Math.floor(t%60);
+ $('#timeHud').textContent=mm+':'+(ss<10?'0':'')+ss;
+ const c1=$('#ab1 .cd'),c2=$('#ab2 .cd');
+ c1.classList.toggle('hidden',p.cd1<=0);if(p.cd1>0)c1.textContent=Math.ceil(p.cd1);
+ c2.classList.toggle('hidden',p.cd2<=0);if(p.cd2>0)c2.textContent=Math.ceil(p.cd2);
+ $('#ab1').firstChild.textContent=BIRDS[p.key].ab[0].icon;
+ $('#ab2').firstChild.textContent=BIRDS[p.key].ab[1].icon;
+}
+/* ---------- УПРАВЛЕНИЕ В БОЮ ---------- */
+document.addEventListener('keydown',e=>{
+ if(!M.active||!W.player)return;
+ if(!$('#console').classList.contains('hidden'))return;
+ const tg=(document.activeElement&&document.activeElement.tagName)||'';
+ if(tg==='INPUT'||tg==='TEXTAREA')return;
+ if(e.code===S.keys.ab1)useAbility(W.player,0);
+ if(e.code===S.keys.ab2)useAbility(W.player,1);
+});
+document.addEventListener('mousedown',e=>{
+ if(M.active&&e.button===0&&$('#console').classList.contains('hidden'))playerAttack();
+});
+/* ---------- РЕЗУЛЬТАТЫ ---------- */
+function endMatch(winner){
+ if(!M.active)return;M.active=false;
+ const win=winner==='blue',draw=winner==='draw';
+ const ranked=M.mode==='ranked',train=M.mode==='train';
+ let coins=win?ri(140,220):draw?ri(60,90):ri(40,80);
+ let up=win?2:1,feath=0,cups=0,elo=0;
+ if(win&&Math.random()<.4)feath=ri(2,5);
+ if(!train){
+  if(ranked){elo=eloDelta(win,S.cups);cups=win?cupDelta(true,S.cups):draw?0:cupDelta(false,S.cups);}
+  else cups=win?Math.max(6,Math.round(cupDelta(true,S.cups)/2)):0;
+ }else{coins=Math.round(coins/2);up=0;}
+ const before=rankIndex(S.cups);
+ S.coins+=coins;S.up+=up;S.feath+=feath;S.cups=Math.max(0,S.cups+cups);S.elo=Math.max(0,S.elo+elo);
+ S.stats.matches++;if(win)S.stats.wins++;else if(!draw)S.stats.losses++;
+ const after=rankIndex(S.cups);
+ save();
+ $('#resTitle').textContent=win?'ПОБЕДА!':draw?'НИЧЬЯ':'ПОРАЖЕНИЕ';
+ $('#resTitle').style.color=win?'#a3e635':draw?'#ffd76a':'#ff8091';
+ $('#resLines').innerHTML='яйца: '+W.delivered.blue+' : '+W.delivered.red+'<br>● монеты +'+coins+
+  (up?'<br>⬆ очки улучшения +'+up:'')+(feath?'<br>🪶 перья +'+feath:'')+
+  (cups?'<br>🏆 кубки '+(cups>0?'+':'')+cups:'')+
+  (ranked?'<br>скрытое эло '+(elo>0?'+':'')+elo+' → '+S.elo:'')+
+  (after>before?'<br><b style="color:#ffd76a">🎉 НОВЫЙ РАНГ: '+RANKS[after].name+'!</b>':'');
+ $('#result').classList.remove('hidden');
+ sfx(win?'win':'lose');if(after>before)setTimeout(()=>sfx('rank'),400);
+ fbSaveProfile();
+}
+$('#resOk').onclick=()=>{
+ $('#result').classList.add('hidden');disposeWorld();
+ $('#hud').classList.add('hidden');$('#topbar').classList.remove('hidden');$('#menu').classList.remove('hidden');
+ refreshTop();save();sfx('close');
+};
+/* ---------- DEV-КОМАНДЫ КОНСОЛИ ---------- */
+CMD.iamdev=c=>{if(c==='SPK-DEV-2026'){DEV=true;S.tag='developer';save();refreshTop();conLog('DEV-доступ активирован. Привет, создатель!');}else conLog('неверный код');};
+CMD.give=(c,v)=>{if(!DEV)return conLog('нет прав (iamdev)');if(S[c]===undefined)return conLog('валюта: coins|crys|feath|up|cups');S[c]+=+v||0;save();refreshTop();conLog('выдано '+v+' '+c);};
+CMD.tag=t=>{if(!DEV)return conLog('нет прав');S.tag=t||'player';save();refreshTop();conLog('метка: '+S.tag);};
+CMD.ban=n=>{if(!DEV&&S.tag!=='moderator')return conLog('нет прав');const b=TOPBOTS.find(x=>x.n===n);if(b){b.t='banned';conLog('забанен: '+n);if(!$('#top').classList.contains('hidden'))renderTop();}else conLog('не найден');};
+CMD.rules=()=>conLog('rules Firebase — в комментарии в конце game.html (блок FIREBASE RULES)');
+/* ---------- FIREBASE (опционально, падает тихо) ---------- */
+let FB_OK=false,FBDB=null,FBAUTH=null;
+const FBCFG={apiKey:"AIzaSyA0sf53S24Svz6CzxMFTwLQJZypWEsBwSw",authDomain:"spkbirdgame.firebaseapp.com",projectId:"spkbirdgame",storageBucket:"spkbirdgame.firebasestorage.app",messagingSenderId:"179635512067",appId:"1:179635512067:web:7b4a2f608049ed064cbf36"};
+async function fbInit(){
+ try{
+  const [fa,au,fs]=await Promise.all([
+   import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+   import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+   import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')]);
+  const app=fa.initializeApp(FBCFG);FBAUTH=au.getAuth(app);FBDB=fs.getFirestore(app);
+  await au.signInAnonymously(FBAUTH);FB_OK=true;
+  conLog('Firebase: подключён, uid='+FBAUTH.currentUser.uid);
+ }catch(e){FB_OK=false;}
+}
+function fbChatSend(nick,text){if(!FB_OK||!FBDB||nick!==S.nick)return;
+ import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(({addDoc,collection})=>{
+  addDoc(collection(FBDB,'chat'),{nick,text,t:Date.now()}).catch(()=>{});}).catch(()=>{});}
+function fbSaveProfile(){if(!FB_OK||!FBDB||!S)return;
+ import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(({setDoc,doc})=>{
+  setDoc(doc(FBDB,'users',S.id),{nick:S.nick,cups:S.cups,elo:S.elo,tag:S.tag,t:Date.now()},{merge:true}).catch(()=>{});}).catch(()=>{});}
+fbInit();
+CMD.fire=()=>conLog('Firebase: '+(FB_OK?'ON':'OFF (локальный режим)'));
+/* ==================== ИГРА СОБРАНА. SPiKes software, 2026 ==================== */
+</script>
+</body>
+</html>
+<!-- ======================================================================
+FIREBASE RULES — ВСТАВЬ В КОНСОЛЬ: Firebase Console → Firestore → Rules
+ВАРИАНТ 1 (как просил: никто ничего не читает и не меняет, только ты):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'ВСТАВЬ_СВОЙ_UID_ИЗ_АВТОРИЗАЦИИ';
+    }
+    match /{document=**} { allow read, write: if isOwner(); }
+  }
+}
+ВАРИАНТ 2 (социальный: чат и топы всем, профили трогает только владелец и модерация):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() { return request.auth != null && request.auth.uid == 'ВСТАВЬ_СВОЙ_UID'; }
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if isOwner();
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nick','cups','elo','t']);
+      allow delete: if false;
+    }
+    match /chat/{msg} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.text.size() < 130;
+      allow delete: if isOwner();
+    }
+    match /{document=**} { allow read, write: if isOwner(); }
+  }
+}
+======================================================================= -->
